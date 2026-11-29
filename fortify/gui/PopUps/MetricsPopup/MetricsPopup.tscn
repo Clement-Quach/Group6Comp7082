@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://divy51mq56dl0"]
+
+[ext_resource type="Theme" uid="uid://niwv3juw0yu4" path="res://gui/Styleboxes/main_theme.tres" id="1_md1cb"]
+[ext_resource type="StyleBox" uid="uid://baqq7axgjy1m3" path="res://gui/Styleboxes/popup_backgroud.tres" id="2_7if84"]
+[ext_resource type="Script" uid="uid://dtpnsr6djihkd" path="res://gui/PopUps/MetricsPopup/anomalyPanel.gd" id="2_nixlw"]
+[ext_resource type="StyleBox" uid="uid://b7xu86lm7efoq" path="res://gui/Styleboxes/main_panel.tres" id="2_ydi0o"]
+[ext_resource type="Script" uid="uid://b2tw4w2w6gwl5" path="res://gui/PopUps/MetricsPopup/usagePanel.gd" id="3_ydi0o"]
+
+[node name="PopUp" type="Control" unique_id=1695006277]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -40.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_md1cb")
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=104598319]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -80.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = ExtResource("2_7if84")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=1810137260]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PanelContainer2" type="PanelContainer" parent="PanelContainer/VBoxContainer" unique_id=1446679990]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = ExtResource("2_ydi0o")
+
+[node name="HourUsagePanel" type="VBoxContainer" parent="PanelContainer/VBoxContainer/PanelContainer2" unique_id=1912367169]
+layout_mode = 2
+script = ExtResource("3_ydi0o")
+metadata/_custom_type_script = "uid://b2tw4w2w6gwl5"
+
+[node name="PanelContainer" type="PanelContainer" parent="PanelContainer/VBoxContainer" unique_id=981704910]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = ExtResource("2_ydi0o")
+
+[node name="AnomalyPanel" type="VBoxContainer" parent="PanelContainer/VBoxContainer/PanelContainer" unique_id=1635260362]
+layout_mode = 2
+script = ExtResource("2_nixlw")
+metadata/_custom_type_script = "uid://dtpnsr6djihkd"

@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" uid="uid://dgcs1ilf0jl1e" path="res://gui/btn_scan_port.gd" id="1_02rxf"]
 [ext_resource type="Script" uid="uid://cat24grm1s738" path="res://gui/btn_scan_network.gd" id="1_2xfok"]
-[ext_resource type="Theme" uid="uid://doma5pg8wcoit" path="res://gui/Styleboxes/main_theme.tres" id="1_fxiwu"]
-[ext_resource type="Script" uid="uid://7at4rkcr5equ" path="res://gui/PopUps/popupExit.gd" id="1_qdfca"]
+[ext_resource type="Theme" uid="uid://niwv3juw0yu4" path="res://gui/Styleboxes/main_theme.tres" id="1_fxiwu"]
+[ext_resource type="PackedScene" uid="uid://3iijl8c65xoe" path="res://gui/PopUps/Components/BackButton.tscn" id="4_fxiwu"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hyp1n"]
 
@@ -19,7 +19,7 @@ theme = ExtResource("1_fxiwu")
 
 [node name="Panel" type="Panel" parent="." unique_id=818158925]
 layout_mode = 0
-offset_right = 1000.0
+offset_right = 1120.0
 offset_bottom = 800.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_hyp1n")
 
@@ -63,15 +63,8 @@ placeholder_text = "Text display box"
 editable = false
 wrap_mode = 1
 
-[node name="backButton" type="Button" parent="Panel" unique_id=999224139]
-layout_mode = 0
-offset_left = 12.0
-offset_top = 3.0
-offset_right = 150.0
-offset_bottom = 74.0
-text = "Back Button"
-script = ExtResource("1_qdfca")
+[node name="BackButton" parent="." unique_id=415341737 instance=ExtResource("4_fxiwu")]
+layout_mode = 1
 
 [connection signal="pressed" from="Panel/BtnScanPort" to="Panel/BtnScanPort" method="_on_pressed"]
 [connection signal="pressed" from="Panel/Button" to="Panel/Button" method="_on_pressed"]
-[connection signal="pressed" from="Panel/backButton" to="Panel/backButton" method="_on_pressed"]

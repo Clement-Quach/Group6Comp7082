@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dq1a14dj1csci"]
 
 [ext_resource type="Script" uid="uid://bhiomdhdkxyou" path="res://gui/main_gui.gd" id="1_4br7b"]
+[ext_resource type="Theme" uid="uid://niwv3juw0yu4" path="res://gui/Styleboxes/main_theme.tres" id="1_gdwhq"]
 [ext_resource type="PackedScene" uid="uid://41kb78luw8qh" path="res://gui/PopUps/fileBackupDialogue.tscn" id="2_1ds3b"]
 [ext_resource type="StyleBox" uid="uid://c4qio3npn010h" path="res://gui/Styleboxes/main_btn_style_box_flat.tres" id="2_gdwhq"]
 [ext_resource type="StyleBox" uid="uid://7dsih1xnam6t" path="res://gui/Styleboxes/main_hover_btn_style_box_flat.tres" id="3_26am0"]
@@ -13,15 +14,14 @@
 [ext_resource type="Texture2D" uid="uid://blj2r4rmu22qm" path="res://assets/icons/scan-file.svg" id="9_26am0"]
 [ext_resource type="PackedScene" uid="uid://kq6vkbfxdmyq" path="res://gui/PopUps/networkToolPopup.tscn" id="9_duyse"]
 [ext_resource type="Texture2D" uid="uid://dtr2gdwkh87gb" path="res://assets/icons/encryption.svg" id="10_01tv1"]
+[ext_resource type="Texture2D" uid="uid://bnwn0mve4eb2" path="res://assets/icons/home.svg" id="10_344wr"]
 [ext_resource type="PackedScene" uid="uid://ddg712lq2m7jj" path="res://gui/PopUps/EncryptionPopup.tscn" id="11_or3jx"]
 [ext_resource type="Texture2D" uid="uid://clxx25rgx4ykq" path="res://assets/icons/network.svg" id="11_tmc8b"]
 [ext_resource type="Script" uid="uid://wld6tglbar10" path="res://gui/btn_generate_report.gd" id="12_gdwhq"]
-[ext_resource type="Texture2D" uid="uid://dii35vjyvec1a" path="res://assets/icons/file-backup.svg" id="13_thxfq"]
-[ext_resource type="Texture2D" uid="uid://dtxbmaxs8hfl0" path="res://assets/icons/file-integrity.svg" id="15_thxfq"]
-
-[sub_resource type="Theme" id="Theme_thxfq"]
-Button/styles/hover = ExtResource("3_26am0")
-Button/styles/normal = ExtResource("2_gdwhq")
+[ext_resource type="PackedScene" uid="uid://divy51mq56dl0" path="res://gui/PopUps/MetricsPopup/MetricsPopup.tscn" id="13_01tv1"]
+[ext_resource type="Texture2D" uid="uid://dii35vjyvec1a" path="res://assets/icons/file-backup.svg" id="17_nslix"]
+[ext_resource type="Texture2D" uid="uid://cgmn4ra41q72k" path="res://assets/icons/trending_up_24dp_WHITE_FILL0_wght400_GRAD0_opsz24.svg" id="19_8xv2o"]
+[ext_resource type="Texture2D" uid="uid://dtxbmaxs8hfl0" path="res://assets/icons/file-integrity.svg" id="21_cu83w"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_or3jx"]
 bg_color = Color(0.5561062, 0.61429524, 0.6238795, 1)
@@ -37,7 +37,7 @@ offset_right = -2.0
 offset_bottom = 2.0
 grow_horizontal = 2
 grow_vertical = 2
-theme = SubResource("Theme_thxfq")
+theme = ExtResource("1_gdwhq")
 script = ExtResource("1_4br7b")
 
 [node name="Panel" type="Panel" parent="." unique_id=398714134]
@@ -136,9 +136,12 @@ layout_mode = 2
 layout_mode = 2
 
 [node name="Home" type="Button" parent="Sidebar/VBoxContainer/CenterContainer4" unique_id=1215486340]
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 tooltip_text = "Return to main screen"
-text = "Home"
+icon = ExtResource("10_344wr")
+icon_alignment = 1
+expand_icon = true
 script = ExtResource("9_0gahw")
 
 [node name="CenterContainer2" type="CenterContainer" parent="Sidebar/VBoxContainer" unique_id=1805442022]
@@ -193,11 +196,25 @@ custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_vertical = 4
 tooltip_text = "Make a backup of a file that you dont want to lose"
-icon = ExtResource("13_thxfq")
+icon = ExtResource("17_nslix")
 icon_alignment = 1
 expand_icon = true
 script = ExtResource("4_01tv1")
 popup_scene = ExtResource("2_1ds3b")
+onClickLog = "file backup popup pressed"
+
+[node name="CenterContainer7" type="CenterContainer" parent="Sidebar/VBoxContainer" unique_id=725696618]
+layout_mode = 2
+
+[node name="BtnMetrics" type="Button" parent="Sidebar/VBoxContainer/CenterContainer7" unique_id=1480988608]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+icon = ExtResource("19_8xv2o")
+icon_alignment = 1
+expand_icon = true
+script = ExtResource("4_01tv1")
+popup_scene = ExtResource("13_01tv1")
 onClickLog = "file backup popup pressed"
 
 [node name="CenterContainer5" type="CenterContainer" parent="Sidebar/VBoxContainer" unique_id=828465535]
@@ -207,7 +224,7 @@ layout_mode = 2
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 tooltip_text = "Check if your file has been changed since last time"
-icon = ExtResource("15_thxfq")
+icon = ExtResource("21_cu83w")
 icon_alignment = 1
 expand_icon = true
 script = ExtResource("5_mkyfa")

@@ -2,22 +2,31 @@ extends Node
 
 var file: FileAccess
 var results: FileAccess
+var virusResults: FileAccess
 
 func _ready() -> void:
 	file = create_log_file("Logs")
 	results = create_log_file("Logs/Results")
+	virusResults = create_log_file("Logs/VirusResults")
 
 func InfoLog(message: String) -> void:
 	file.store_line(message)
+	file.flush()
 
 func ErrorLog(message: String) -> void:
 	file.store_line(message)
+	file.flush()
 
 func resultLog(message: String) -> void:
 	results.store_line(message)
+	results.flush()
+
+func virusLog(message:String) -> void:
+	virusResults.store_line("[%s] %s" % [Time.get_time_string_from_system(), message])
+	virusResults.flush()
 
 func create_log_file(folder: String) -> FileAccess:
-	var directory := "res://%s" % folder
+	var directory := "user://%s" % folder
 	DirAccess.make_dir_recursive_absolute(
 		ProjectSettings.globalize_path(directory)
 	)

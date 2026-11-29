@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://41kb78luw8qh"]
 
-[ext_resource type="Theme" uid="uid://doma5pg8wcoit" path="res://gui/Styleboxes/main_theme.tres" id="1_4tttx"]
-[ext_resource type="Script" uid="uid://7at4rkcr5equ" path="res://gui/PopUps/popupExit.gd" id="1_opwte"]
+[ext_resource type="Theme" uid="uid://niwv3juw0yu4" path="res://gui/Styleboxes/main_theme.tres" id="1_4tttx"]
 [ext_resource type="Script" uid="uid://bnt0f4tyr7rto" path="res://gui/btn_file_restore_backup.gd" id="1_ra0ir"]
 [ext_resource type="Script" uid="uid://n5kvphphro6v" path="res://gui/btn_file_backup.gd" id="2_2ubql"]
 [ext_resource type="Script" uid="uid://hiry3pb74nw0" path="res://gui/btn_file_unpack_backup.gd" id="2_4tttx"]
+[ext_resource type="PackedScene" uid="uid://3iijl8c65xoe" path="res://gui/PopUps/Components/BackButton.tscn" id="2_8737v"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ra0ir"]
 
@@ -20,9 +20,12 @@ theme = ExtResource("1_4tttx")
 
 [node name="Panel" type="Panel" parent="." unique_id=818158925]
 layout_mode = 0
-offset_right = 1000.0
+offset_right = 1120.0
 offset_bottom = 800.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_ra0ir")
+
+[node name="BackButton" parent="Panel" unique_id=415341737 instance=ExtResource("2_8737v")]
+layout_mode = 1
 
 [node name="popupTerminal" type="TextEdit" parent="Panel" unique_id=1934180953]
 layout_mode = 0
@@ -75,16 +78,6 @@ text = "Backup File
 "
 script = ExtResource("2_2ubql")
 
-[node name="backButton" type="Button" parent="Panel" unique_id=1714946093]
-layout_mode = 0
-offset_left = 12.0
-offset_top = 3.0
-offset_right = 150.0
-offset_bottom = 74.0
-text = "back Button"
-script = ExtResource("1_opwte")
-
 [connection signal="pressed" from="Panel/restore button" to="Panel/restore button" method="_on_pressed"]
 [connection signal="pressed" from="Panel/Unpack Backup button" to="Panel/Unpack Backup button" method="_on_pressed"]
 [connection signal="pressed" from="Panel/backup button" to="Panel/backup button" method="_on_pressed"]
-[connection signal="pressed" from="Panel/backButton" to="Panel/backButton" method="_on_pressed"]

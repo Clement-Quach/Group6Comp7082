@@ -27,7 +27,7 @@ func _on_pressed() -> void:
 		return
 	
 	get_tree().root.add_child(popup)
-	popup.position = Vector2(200,40)
+	popup.position = Vector2(80,40)
 
 func _clear_popup()->void:
 	pass
