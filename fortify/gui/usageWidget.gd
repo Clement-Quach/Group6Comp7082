@@ -44,6 +44,7 @@ func _build_ui() -> void:
 	_alert_label.text = "!"
 	_alert_label.add_theme_color_override("font_color", UsageGraph.BAD_COLOR)
 	_alert_label.add_theme_font_size_override("font_size", 16)
+	_alert_label.size = (Vector2(32,32))
 	_alert_label.mouse_filter = Control.MOUSE_FILTER_PASS
 
 	_error_label = Label.new()

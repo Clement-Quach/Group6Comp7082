@@ -88,6 +88,19 @@ layout_mode = 0
 offset_right = 67.0
 offset_bottom = 38.0
 
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=2007386773]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 194.0
+offset_right = 354.0
+offset_bottom = 343.0
+theme_override_styles/panel = ExtResource("14_tmc8b")
+
+[node name="MiniUsageWidget" type="PanelContainer" parent="PanelContainer" unique_id=177991683]
+layout_mode = 2
+script = ExtResource("7_26am0")
+metadata/_custom_type_script = "uid://cxw6k6nns81j2"
+
 [node name="Sidebar" type="PanelContainer" parent="." unique_id=683898475]
 layout_mode = 1
 anchors_preset = 4
@@ -145,19 +158,6 @@ onClickLog = "file backup popup pressed"
 layout_mode = 2
 text = "File Integrity Check"
 script = ExtResource("5_mkyfa")
-
-[node name="PanelContainer" type="PanelContainer" parent="." unique_id=2007386773]
-layout_mode = 0
-offset_left = 3.0
-offset_top = 194.0
-offset_right = 354.0
-offset_bottom = 343.0
-theme_override_styles/panel = ExtResource("14_tmc8b")
-
-[node name="MiniUsageWidget" type="PanelContainer" parent="PanelContainer" unique_id=177991683]
-layout_mode = 2
-script = ExtResource("7_26am0")
-metadata/_custom_type_script = "uid://cxw6k6nns81j2"
 
 [connection signal="pressed" from="BtnAskAi" to="BtnAskAi" method="_on_pressed"]
 [connection signal="pressed" from="BtnGenReport" to="BtnGenReport" method="_on_pressed"]
