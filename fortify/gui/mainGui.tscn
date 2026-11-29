@@ -9,9 +9,12 @@
 [ext_resource type="Script" uid="uid://12da2l1jqigk" path="res://gui/PopupBtn.gd" id="4_01tv1"]
 [ext_resource type="Script" uid="uid://rub6cp4sm88a" path="res://gui/btn_file_check.gd" id="5_mkyfa"]
 [ext_resource type="Script" uid="uid://cawos1fu28udb" path="res://gui/btn_ask_ai.gd" id="6_vhp5f"]
+[ext_resource type="Script" uid="uid://cxw6k6nns81j2" path="res://gui/usageWidget.gd" id="7_26am0"]
 [ext_resource type="PackedScene" uid="uid://kq6vkbfxdmyq" path="res://gui/PopUps/networkToolPopup.tscn" id="9_duyse"]
 [ext_resource type="PackedScene" uid="uid://ddg712lq2m7jj" path="res://gui/PopUps/EncryptionPopup.tscn" id="11_or3jx"]
 [ext_resource type="Script" uid="uid://wld6tglbar10" path="res://gui/btn_generate_report.gd" id="12_gdwhq"]
+[ext_resource type="PackedScene" uid="uid://divy51mq56dl0" path="res://gui/PopUps/MetricsPopup/MetricsPopup.tscn" id="13_01tv1"]
+[ext_resource type="StyleBox" uid="uid://b7xu86lm7efoq" path="res://gui/Styleboxes/main_panel.tres" id="14_tmc8b"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_or3jx"]
 
@@ -38,19 +41,6 @@ text = "check virus"
 script = ExtResource("4_01tv1")
 popup_scene = ExtResource("3_duyse")
 onClickLog = "virus check clicked"
-
-[node name="BtnEncryption" type="Button" parent="." unique_id=516852594]
-layout_mode = 0
-offset_left = 1.0
-offset_top = 195.0
-offset_right = 351.0
-offset_bottom = 345.0
-theme_override_styles/normal = ExtResource("2_gdwhq")
-theme_override_styles/hover = ExtResource("3_26am0")
-text = "Encryption"
-script = ExtResource("4_01tv1")
-popup_scene = ExtResource("11_or3jx")
-onClickLog = "encryption popup pressed"
 
 [node name="BtnAskAi" type="Button" parent="." unique_id=2059441810]
 layout_mode = 0
@@ -98,6 +88,19 @@ layout_mode = 0
 offset_right = 67.0
 offset_bottom = 38.0
 
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=2007386773]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 194.0
+offset_right = 354.0
+offset_bottom = 343.0
+theme_override_styles/panel = ExtResource("14_tmc8b")
+
+[node name="MiniUsageWidget" type="PanelContainer" parent="PanelContainer" unique_id=177991683]
+layout_mode = 2
+script = ExtResource("7_26am0")
+metadata/_custom_type_script = "uid://cxw6k6nns81j2"
+
 [node name="Sidebar" type="PanelContainer" parent="." unique_id=683898475]
 layout_mode = 1
 anchors_preset = 4
@@ -141,6 +144,14 @@ size_flags_vertical = 4
 text = "File Backup"
 script = ExtResource("4_01tv1")
 popup_scene = ExtResource("2_1ds3b")
+onClickLog = "file backup popup pressed"
+
+[node name="BtnMetrics" type="Button" parent="Sidebar/VBoxContainer" unique_id=1480988608]
+layout_mode = 2
+size_flags_vertical = 4
+text = "Metrics"
+script = ExtResource("4_01tv1")
+popup_scene = ExtResource("13_01tv1")
 onClickLog = "file backup popup pressed"
 
 [node name="BtnFileCheck" type="Button" parent="Sidebar/VBoxContainer" unique_id=600767772]

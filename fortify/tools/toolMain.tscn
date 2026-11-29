@@ -9,13 +9,15 @@
 [ext_resource type="Script" uid="uid://csea6uswhiiah" path="res://tools/aiSummary/ai_manager.gd" id="7_u3wjh"]
 [ext_resource type="Script" uid="uid://0yk2ajyddco6" path="res://tools/virusDB/virusDB.gd" id="8_0mei1"]
 [ext_resource type="Script" uid="uid://dhrnmx8mr4pwg" path="res://tools/virusQuarantine/virusQuarantine.gd" id="9_u3wjh"]
+[ext_resource type="Script" uid="uid://dmk3ggjas2ncw" path="res://tools/performanceMetrics/performanceMetrics.gd" id="10_u3wjh"]
 
-[node name="ToolMain" type="Node" unique_id=1184258772 node_paths=PackedStringArray("aiManager", "encryptor", "fileBackup", "networkScanner", "virusCheck", "virusDatabase", "virusQuarantine")]
+[node name="ToolMain" type="Node" unique_id=1184258772 node_paths=PackedStringArray("aiManager", "encryptor", "fileBackup", "networkScanner", "metricsTool", "virusCheck", "virusDatabase", "virusQuarantine")]
 script = ExtResource("1_vtc64")
 aiManager = NodePath("AIManager")
 encryptor = NodePath("Encryptor")
 fileBackup = NodePath("FileBackupManager")
 networkScanner = NodePath("NetworkScanner")
+metricsTool = NodePath("PerformanceMetrics")
 virusCheck = NodePath("virusChecker")
 virusDatabase = NodePath("virusDB")
 virusQuarantine = NodePath("virusQuarantineTool")
@@ -48,3 +50,7 @@ metadata/_custom_type_script = "uid://0yk2ajyddco6"
 [node name="virusQuarantineTool" type="Node" parent="." unique_id=145884635]
 script = ExtResource("9_u3wjh")
 metadata/_custom_type_script = "uid://dhrnmx8mr4pwg"
+
+[node name="PerformanceMetrics" type="Node" parent="." unique_id=1492941169]
+script = ExtResource("10_u3wjh")
+metadata/_custom_type_script = "uid://dmk3ggjas2ncw"
