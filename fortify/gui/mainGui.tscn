@@ -26,6 +26,8 @@ Button/styles/normal = ExtResource("2_gdwhq")
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_or3jx"]
 bg_color = Color(0.5561062, 0.61429524, 0.6238795, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dnsif"]
+
 [node name="Control" type="Control" unique_id=44630022]
 layout_mode = 3
 anchors_preset = 15
@@ -141,7 +143,7 @@ layout_mode = 2
 layout_mode = 2
 size_flags_vertical = 4
 tooltip_text = "Choose a file and scan it for a virus"
-text = "check virus"
+text = "Virus Scan"
 icon = ExtResource("9_26am0")
 script = ExtResource("4_01tv1")
 popup_scene = ExtResource("3_duyse")
@@ -179,9 +181,15 @@ onClickLog = "file backup popup pressed"
 [node name="BtnFileCheck" type="Button" parent="Sidebar/VBoxContainer" unique_id=600767772]
 layout_mode = 2
 tooltip_text = "Check if your file has been changed since last time"
-text = "File Integrity Check"
+text = "File Integrity "
 icon = ExtResource("15_thxfq")
 script = ExtResource("5_mkyfa")
+
+[node name="HeaderPanel" type="Panel" parent="." unique_id=1201488952]
+layout_mode = 0
+offset_right = 1200.0
+offset_bottom = 40.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_dnsif")
 
 [connection signal="pressed" from="BtnAskAi" to="BtnAskAi" method="_on_pressed"]
 [connection signal="pressed" from="BtnGenReport" to="BtnGenReport" method="_on_pressed"]
