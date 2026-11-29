@@ -8,6 +8,7 @@ class_name tool_main
 @export var encryptor:Encryptor
 @export var fileBackup:fileBackupManager
 @export var networkScanner:NetworkScanner
+@export var metricsTool:PerformanceMetrics
 @export var virusCheck:virusCheckTool
 @export var virusDatabase:virusDB
 @export var virusQuarantine:virusQuarantineTool
@@ -91,6 +92,30 @@ func restoreFile() -> void:
 
 	virusQuarantine.unlockFile(result["path"])
 #VIRUS QUARANTINE SECTION END ============================
+
+#PERFORMANCE METRICS SECTION START ============================
+func subscribeToMetrics(
+		on_short: Callable = Callable(),
+		on_hour: Callable = Callable(),
+		on_status: Callable = Callable()
+) -> int:
+	return metricsTool.subscribe(on_short, on_hour, on_status)
+
+func unsubscribeFromMetrics(sub_id: int) -> void:
+	return metricsTool.unsubscribe(sub_id)
+
+func acceptMetricsAsNormal() -> void:
+	return metricsTool.accept_current_as_normal()
+
+func getShortMetricSamples() -> Array[Dictionary]:
+	return metricsTool.short_samples
+
+func getLongMetricSamples() -> Array[Dictionary]:
+	return metricsTool.long_samples
+	
+func getMetricStatus() -> Dictionary:
+	return metricsTool.status
+#PERFORMANCE METRICS SECTION END ============================
 
 
 #AI SECTION START ========================
