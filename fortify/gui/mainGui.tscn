@@ -5,11 +5,13 @@
 [ext_resource type="PackedScene" uid="uid://41kb78luw8qh" path="res://gui/PopUps/fileBackupDialogue.tscn" id="2_1ds3b"]
 [ext_resource type="StyleBox" uid="uid://c4qio3npn010h" path="res://gui/Styleboxes/main_btn_style_box_flat.tres" id="2_gdwhq"]
 [ext_resource type="StyleBox" uid="uid://7dsih1xnam6t" path="res://gui/Styleboxes/main_hover_btn_style_box_flat.tres" id="3_26am0"]
+[ext_resource type="StyleBox" uid="uid://bb8wkbhuqd1em" path="res://gui/Styleboxes/main_panel_back.tres" id="3_cu83w"]
 [ext_resource type="PackedScene" uid="uid://6x0jd0yw800w" path="res://gui/PopUps/virusCheckPopup.tscn" id="3_duyse"]
 [ext_resource type="Script" uid="uid://12da2l1jqigk" path="res://gui/PopupBtn.gd" id="4_01tv1"]
 [ext_resource type="Script" uid="uid://c65o6gbk4nmhu" path="res://gui/btn_check_virus.gd" id="4_lof7a"]
 [ext_resource type="Script" uid="uid://rub6cp4sm88a" path="res://gui/btn_file_check.gd" id="5_mkyfa"]
 [ext_resource type="Script" uid="uid://cawos1fu28udb" path="res://gui/btn_ask_ai.gd" id="6_vhp5f"]
+[ext_resource type="Script" uid="uid://cxw6k6nns81j2" path="res://gui/usageWidget.gd" id="7_26am0"]
 [ext_resource type="Script" uid="uid://d20bemcdc1e4y" path="res://gui/home_btn.gd" id="9_0gahw"]
 [ext_resource type="Texture2D" uid="uid://blj2r4rmu22qm" path="res://assets/icons/scan-file.svg" id="9_26am0"]
 [ext_resource type="PackedScene" uid="uid://kq6vkbfxdmyq" path="res://gui/PopUps/networkToolPopup.tscn" id="9_duyse"]
@@ -19,6 +21,7 @@
 [ext_resource type="Texture2D" uid="uid://clxx25rgx4ykq" path="res://assets/icons/network.svg" id="11_tmc8b"]
 [ext_resource type="Script" uid="uid://wld6tglbar10" path="res://gui/btn_generate_report.gd" id="12_gdwhq"]
 [ext_resource type="PackedScene" uid="uid://divy51mq56dl0" path="res://gui/PopUps/MetricsPopup/MetricsPopup.tscn" id="13_01tv1"]
+[ext_resource type="StyleBox" uid="uid://b7xu86lm7efoq" path="res://gui/Styleboxes/main_panel_container.tres" id="14_tmc8b"]
 [ext_resource type="Texture2D" uid="uid://dii35vjyvec1a" path="res://assets/icons/file-backup.svg" id="17_nslix"]
 [ext_resource type="Texture2D" uid="uid://cgmn4ra41q72k" path="res://assets/icons/trending_up_24dp_WHITE_FILL0_wght400_GRAD0_opsz24.svg" id="19_8xv2o"]
 [ext_resource type="Texture2D" uid="uid://dtxbmaxs8hfl0" path="res://assets/icons/file-integrity.svg" id="21_cu83w"]
@@ -44,6 +47,7 @@ script = ExtResource("1_4br7b")
 layout_mode = 0
 offset_right = 1200.0
 offset_bottom = 800.0
+theme_override_styles/panel = ExtResource("3_cu83w")
 
 [node name="Scan File" type="Button" parent="." unique_id=1574892675]
 layout_mode = 0
@@ -58,19 +62,18 @@ theme_override_styles/hover = ExtResource("3_26am0")
 text = "Scan File"
 script = ExtResource("4_lof7a")
 
-[node name="BtnEncryption" type="Button" parent="." unique_id=516852594]
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=878357298]
 layout_mode = 0
 offset_left = 150.0
 offset_top = 250.0
 offset_right = 450.0
 offset_bottom = 400.0
-tooltip_text = "Lock or unlock a file with a password"
-theme_override_styles/normal = ExtResource("2_gdwhq")
-theme_override_styles/hover = ExtResource("3_26am0")
-text = "Encryption"
-script = ExtResource("4_01tv1")
-popup_scene = ExtResource("11_or3jx")
-onClickLog = "encryption popup pressed"
+theme_override_styles/panel = ExtResource("14_tmc8b")
+
+[node name="MiniUsageWidget" type="PanelContainer" parent="PanelContainer" unique_id=1867039830]
+layout_mode = 2
+script = ExtResource("7_26am0")
+metadata/_custom_type_script = "uid://cxw6k6nns81j2"
 
 [node name="BtnAskAi" type="Button" parent="." unique_id=2059441810]
 layout_mode = 0

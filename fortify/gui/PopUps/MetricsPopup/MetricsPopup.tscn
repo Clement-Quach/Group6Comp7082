@@ -3,7 +3,7 @@
 [ext_resource type="Theme" uid="uid://niwv3juw0yu4" path="res://gui/Styleboxes/main_theme.tres" id="1_md1cb"]
 [ext_resource type="StyleBox" uid="uid://baqq7axgjy1m3" path="res://gui/Styleboxes/popup_backgroud.tres" id="2_7if84"]
 [ext_resource type="Script" uid="uid://dtpnsr6djihkd" path="res://gui/PopUps/MetricsPopup/anomalyPanel.gd" id="2_nixlw"]
-[ext_resource type="StyleBox" uid="uid://b7xu86lm7efoq" path="res://gui/Styleboxes/main_panel.tres" id="2_ydi0o"]
+[ext_resource type="StyleBox" uid="uid://b7xu86lm7efoq" path="res://gui/Styleboxes/main_panel_container.tres" id="2_ydi0o"]
 [ext_resource type="Script" uid="uid://b2tw4w2w6gwl5" path="res://gui/PopUps/MetricsPopup/usagePanel.gd" id="3_ydi0o"]
 
 [node name="PopUp" type="Control" unique_id=1695006277]
