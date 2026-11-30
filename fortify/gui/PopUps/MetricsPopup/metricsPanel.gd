@@ -1,3 +1,4 @@
+@tool
 extends VBoxContainer
 class_name MetricsPanel
 ## Shared base class and UI helpers for panels backed by ToolMain metrics.
@@ -7,7 +8,8 @@ const LEFT_COL_WIDTH := 400.0
 @onready var tools: tool_main = get_node_or_null("/root/Main/ToolMain")
 
 var _sub_id := -1
-var _header_row: HBoxContainer
+var _parent_header: UIPanelHeader
+var _header_items: Array[Control] = []
 var _left_col: VBoxContainer
 var _graph: UsageGraph
 
@@ -32,32 +34,6 @@ class Chip extends HBoxContainer:
 		_label.text = text
 
 
-static func make_header(title: String) -> PanelContainer:
-	var pc := PanelContainer.new()
-	pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pc.custom_minimum_size.y = 30.0
-
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(1, 1, 1, 0.06)
-	sb.set_corner_radius_all(6)
-	sb.content_margin_left = 10.0
-	sb.content_margin_right = 6.0
-	sb.content_margin_top = 2.0
-	sb.content_margin_bottom = 2.0
-	pc.add_theme_stylebox_override("panel", sb)
-
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	pc.add_child(row)
-
-	var title_lbl := Label.new()
-	title_lbl.text = title
-	title_lbl.add_theme_font_size_override("font_size", 15)
-	row.add_child(title_lbl)
-
-	return pc
-
-
 static func pill_style(color: Color) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(color, 0.18)
@@ -71,13 +47,72 @@ static func pill_style(color: Color) -> StyleBoxFlat:
 	return sb
 
 
-func _ready() -> void:
+func _init() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
-	add_theme_constant_override("separation", 4)
 
-	_build_skeleton()
-	_build_panel_ui(_header_row, _left_col, _graph)
+
+func _has_live_tools() -> bool:
+	return not Engine.is_editor_hint() and tools != null and is_instance_valid(tools)
+
+
+func _find_parent_header() -> UIPanelHeader:
+	var ancestor := get_parent()
+	while ancestor != null:
+		if ancestor is UIPanelHeader:
+			return ancestor as UIPanelHeader
+		ancestor = ancestor.get_parent()
+	return null
+
+
+func add_header_left(control: Control, v_align: Control.SizeFlags = Control.SIZE_SHRINK_CENTER) -> void:
+	if control == null:
+		return
+	control.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	control.size_flags_vertical = v_align
+	_header_items.append(control)
+	if _parent_header != null and is_instance_valid(_parent_header):
+		_parent_header.add_next_to_title(control)
+
+
+func add_header_right(control: Control, v_align: Control.SizeFlags = Control.SIZE_SHRINK_CENTER) -> void:
+	if control == null:
+		return
+	control.size_flags_vertical = v_align
+	_header_items.append(control)
+	if _parent_header != null and is_instance_valid(_parent_header):
+		_parent_header.add_to_right(control)
+
+
+func _configure_parent_header() -> void:
+	_parent_header = _find_parent_header()
+	if _parent_header == null:
+		push_warning("MetricsPanel requires a parent UIPanelHeader in its ancestor hierarchy.")
+		return
+
+	_parent_header._build_once()
+	_parent_header.title = _panel_title()
+	if _parent_header.title_font_size_override <= 0:
+		_parent_header.title_font_size_override = 15
+	if _parent_header.header_separation_override < 0:
+		_parent_header.header_separation_override = 12
+	if _parent_header.header_left != null:
+		_parent_header.header_left.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+
+
+func _ready() -> void:
+	add_theme_constant_override("separation", 4)
+	_configure_parent_header()
+	_build_body()
+
+	var header_row: HBoxContainer = null
+	if _parent_header != null and is_instance_valid(_parent_header):
+		header_row = _parent_header._header_row
+	_build_panel_ui(header_row, _left_col, _graph)
+
+	if not _has_live_tools():
+		_on_tools_missing()
+		return
 
 	_sub_id = tools.subscribeToMetrics(Callable(), _refresh, _refresh_status)
 	_refresh(OK)
@@ -87,14 +122,19 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if _sub_id != -1 and is_instance_valid(tools):
 		tools.unsubscribeFromMetrics(_sub_id)
-		_sub_id = -1
+	_sub_id = -1
+
+	for item in _header_items:
+		if is_instance_valid(item):
+			var p := item.get_parent()
+			if p != null:
+				p.remove_child(item)
+			item.queue_free()
+	_header_items.clear()
+	_parent_header = null
 
 
-func _build_skeleton() -> void:
-	var header := make_header(_panel_title())
-	_header_row = header.get_child(0) as HBoxContainer
-	add_child(header)
-
+func _build_body() -> void:
 	var body := HBoxContainer.new()
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -117,6 +157,8 @@ func _build_skeleton() -> void:
 
 
 func _refresh(err: Error = OK) -> void:
+	if not _has_live_tools():
+		return
 	if err != OK:
 		_on_error(err)
 		return
@@ -124,6 +166,8 @@ func _refresh(err: Error = OK) -> void:
 
 
 func _refresh_status(err: Error = OK) -> void:
+	if not _has_live_tools():
+		return
 	if err != OK:
 		_on_error(err)
 		return
@@ -131,6 +175,9 @@ func _refresh_status(err: Error = OK) -> void:
 
 
 func _on_error(_err: Error) -> void:
+	pass
+
+func _on_tools_missing() -> void:
 	pass
 
 func _panel_title() -> String:

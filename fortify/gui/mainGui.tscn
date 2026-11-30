@@ -15,6 +15,8 @@
 [ext_resource type="Script" uid="uid://wld6tglbar10" path="res://gui/btn_generate_report.gd" id="12_gdwhq"]
 [ext_resource type="PackedScene" uid="uid://divy51mq56dl0" path="res://gui/PopUps/MetricsPopup/MetricsPopup.tscn" id="13_01tv1"]
 [ext_resource type="StyleBox" uid="uid://b7xu86lm7efoq" path="res://gui/Styleboxes/main_panel.tres" id="14_tmc8b"]
+[ext_resource type="Script" uid="uid://bpgpjutm11pum" path="res://gui/uiPanel.gd" id="15_0gahw"]
+[ext_resource type="Script" uid="uid://c2ogya4vuhqy1" path="res://gui/uiPanelHeader.gd" id="16_lof7a"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_or3jx"]
 
@@ -23,6 +25,10 @@ layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = -1.0
+offset_top = 18.0
+offset_right = -1.0
+offset_bottom = 18.0
 grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("1_gdwhq")
@@ -88,16 +94,32 @@ layout_mode = 0
 offset_right = 67.0
 offset_bottom = 38.0
 
-[node name="PanelContainer" type="PanelContainer" parent="." unique_id=2007386773]
+[node name="UIPanel" type="PanelContainer" parent="." unique_id=395779111]
 layout_mode = 0
-offset_left = 3.0
+offset_left = 8.0
 offset_top = 194.0
-offset_right = 354.0
-offset_bottom = 343.0
+offset_right = 349.0
+offset_bottom = 345.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_styles/panel = ExtResource("14_tmc8b")
+script = ExtResource("15_0gahw")
+metadata/_custom_type_script = "uid://bpgpjutm11pum"
 
-[node name="MiniUsageWidget" type="PanelContainer" parent="PanelContainer" unique_id=177991683]
+[node name="UIPanelHeader" type="VBoxContainer" parent="UIPanel" unique_id=1678999722]
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+script = ExtResource("16_lof7a")
+title = "Usage"
+header_separation_override = 10
+metadata/_custom_type_script = "uid://c2ogya4vuhqy1"
+
+[node name="MiniUsageWidget" type="PanelContainer" parent="UIPanel/UIPanelHeader" unique_id=177991683]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 script = ExtResource("7_26am0")
 metadata/_custom_type_script = "uid://cxw6k6nns81j2"
 
