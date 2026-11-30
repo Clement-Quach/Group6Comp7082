@@ -3,68 +3,142 @@ class_name NetworkScanner
 
 
 func get_arp_table() -> String:
-	var output = []
 	var command: String
 	var args: PackedStringArray
-
 	match OS.get_name():
 		"Windows":
 			command = "arp"
 			args = ["-a"]
-
 		"Linux":
 			command = "ip"
 			args = ["neigh"]
-
 		_:
-			return "Unsupported operating system"
+			return "Local device list is available on Windows and Linux.\n"
 
-	var exit_code = OS.execute(command, args, output)
-
+	var output: Array = []
+	var exit_code := OS.execute(command, args, output)
 	if exit_code != 0:
-		return "Failed to retrieve ARP table"
-
+		return "Could not read the local device list.\nTechnical detail: %s exited with code %d.\n" % [command, exit_code]
 	if output.is_empty():
-		return "No devices found"
+		return "The operating system returned no local device data.\n"
 
-	GlobalLogger.resultLog("ARP scan result: \n"+output[0])
-	return output[0]
+	var raw := str(output[0]).strip_edges()
+	var rows := _parse_neighbors(raw, OS.get_name())
+	var lines := PackedStringArray([
+		"Local network devices seen by this computer",
+		"This list comes from the operating system's neighbor table. It may omit devices the computer has not recently seen."
+	])
+	if rows.is_empty():
+		lines.append("No devices are currently listed.")
+	else:
+		if OS.get_name() == "Windows":
+			lines.append("IP address | MAC address | Entry type")
+		else:
+			lines.append("IP address | MAC address | Interface | State")
+		for row in rows:
+			lines.append(row)
+	lines.append("")
+	lines.append("Technical details (operating system output):")
+	lines.append(raw if not raw.is_empty() else "No raw output was returned.")
+	return _finish_result("Local network device scan", lines)
+
 
 func get_open_ports() -> String:
-	var output = []
 	var command: String
 	var args: PackedStringArray
-
 	match OS.get_name():
 		"Windows":
 			command = "netstat"
 			args = ["-ano"]
-
 		"Linux":
 			command = "ss"
 			args = ["-tulnp"]
-
 		_:
-			return "Unsupported operating system"
+			return "Listening port details are available on Windows and Linux.\n"
 
-	var exit_code = OS.execute(command, args, output)
-
+	var output: Array = []
+	var exit_code := OS.execute(command, args, output)
 	if exit_code != 0:
-		return "Failed to retrieve open ports"
-
+		return "Could not read listening ports.\nTechnical detail: %s exited with code %d.\n" % [command, exit_code]
 	if output.is_empty():
-		return "No open ports found"
+		return "The operating system returned no listening port data.\n"
 
-	var result := output[0] as String
+	var raw := str(output[0]).strip_edges()
+	var rows := _parse_listening_ports(raw, OS.get_name())
+	var lines := PackedStringArray([
+		"Listening services on this computer",
+		"TCP entries are waiting for connections. UDP entries are bound to local ports. A listed port alone does not mean it is reachable from the internet."
+	])
+	if rows.is_empty():
+		lines.append("No TCP listening ports or UDP endpoints were reported.")
+	else:
+		lines.append("Protocol | Local address | State | Process or PID")
+		for row in rows:
+			lines.append(row)
+	lines.append("")
+	lines.append("Technical details (operating system output):")
+	lines.append(raw if not raw.is_empty() else "No raw output was returned.")
+	return _finish_result("Listening port scan", lines)
 
-	if OS.get_name() == "Windows":
-		var lines := PackedStringArray()
-		for line in result.split("\n"):
-			var l := line.strip_edges()
-			if l.begins_with("Proto") or l.begins_with("UDP") or "LISTENING" in l:
-				lines.append(l)
-		if lines.size() <= 1:
-			return "No open ports found"
-		result = "\n".join(lines)
-	GlobalLogger.resultLog("Port scan result: \n" + result)
+
+func _parse_neighbors(raw: String, os_name: String) -> PackedStringArray:
+	var rows := PackedStringArray()
+	var row_regex := RegEx.new()
+	if os_name == "Windows":
+		row_regex.compile(r"^\s*((?:\d{1,3}\.){3}\d{1,3})\s+([0-9A-Fa-f-]{17})\s+(\w+)")
+		for line in raw.split("\n"):
+			var found := row_regex.search(line)
+			if found != null:
+				rows.append("%s | %s | %s" % [found.get_string(1), found.get_string(2), found.get_string(3)])
+	else:
+		row_regex.compile(r"^(\S+)\s+dev\s+(\S+)(?:\s+lladdr\s+([0-9A-Fa-f:]{17}))?\s+(\S+)")
+		for line in raw.split("\n"):
+			var found := row_regex.search(line.strip_edges())
+			if found != null:
+				var mac := found.get_string(3) if not found.get_string(3).is_empty() else "not reported"
+				rows.append("%s | %s | %s | %s" % [found.get_string(1), mac, found.get_string(2), found.get_string(4)])
+	return rows
+
+
+func _parse_listening_ports(raw: String, os_name: String) -> PackedStringArray:
+	var rows := PackedStringArray()
+	var whitespace := RegEx.new()
+	whitespace.compile(r"\s+")
+	for line in raw.split("\n"):
+		var cleaned := line.strip_edges()
+		if cleaned.is_empty():
+			continue
+		var columns := whitespace.sub(cleaned, " ", true).split(" ", false)
+		if os_name == "Windows":
+			if columns.size() < 4:
+				continue
+			var protocol := columns[0].to_upper()
+			if protocol.begins_with("TCP"):
+				if columns.size() < 5 or columns[3].to_upper() != "LISTENING":
+					continue
+				rows.append("%s | %s | Listening | PID %s" % [protocol, columns[1], columns[4]])
+			elif protocol.begins_with("UDP"):
+				rows.append("%s | %s | Bound to local port | PID %s" % [protocol, columns[1], columns[columns.size() - 1]])
+		else:
+			if columns.size() < 5:
+				continue
+			var protocol := columns[0].to_upper()
+			var state := columns[1].to_upper()
+			if protocol.begins_with("TCP") and state != "LISTEN":
+				continue
+			if not protocol.begins_with("TCP") and not protocol.begins_with("UDP"):
+				continue
+			var process_details := "not reported"
+			for column in columns:
+				if column.begins_with("users:"):
+					process_details = column.trim_prefix("users:")
+					break
+			var display_state := "Listening" if protocol.begins_with("TCP") else "Bound to local port (%s)" % state
+			rows.append("%s | %s | %s | %s" % [protocol, columns[4], display_state, process_details])
+	return rows
+
+
+func _finish_result(log_title: String, lines: PackedStringArray) -> String:
+	var result := "\n".join(lines) + "\n"
+	GlobalLogger.resultLog(log_title + ":\n" + result)
 	return result

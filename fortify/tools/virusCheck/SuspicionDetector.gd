@@ -181,16 +181,20 @@ func _get_severity(category: String) -> String:
 func check_strings(file_path: String) -> String:
 	var result: Dictionary = scan_file(file_path)
 	if not result["success"]:
-		return "Scan failed: " + result["error"] + "\n"
+		return "Suspicious indicator check unavailable: " + result["error"] + "\n"
 
 
 	if result["findings"].is_empty():
-		return "No suspicious strings detected. \n"
+		return "Suspicious indicator check: no indicators found.\n"
 
-	var msg:String
-	msg += "Suspicious strings detected!"
+	var lines: PackedStringArray = [
+		"Suspicious indicators found (heuristic; not proof of malware):",
+		"Potential impact ratings describe the indicator type, not confidence that the file is malicious."
+	]
 
 	for finding: Dictionary in result["findings"]:
-		msg += "" + finding["category"] + " | " + finding["severity"] + " | " + finding["indicator"]  
-		
-	return msg + "\n"
+		lines.append("- %s | potential impact: %s | indicator: %s" % [
+			finding["category"], finding["severity"], finding["indicator"]
+		])
+
+	return "\n".join(lines) + "\n"

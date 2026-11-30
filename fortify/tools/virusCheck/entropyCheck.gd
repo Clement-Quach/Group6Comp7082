@@ -114,14 +114,16 @@ func _classify_entropy(entropy: float) -> String:
 
 func check_entropy(file_path: String) -> String:
 	var result: Dictionary = analyze_file(file_path)
-	var msg:String
 	if not result["success"]:
-		msg =  "Entropy analysis failed: " + result["error"]
-		return msg + "\n"
+		return "File randomness check unavailable: %s\n" % result["error"]
 
-	msg += "Entropy: %.2f out of 8\n" % result["entropy"]
-	msg += "Classification: %s" % result["entropy_level"]
+	if result["entropy_level"] == "Empty":
+		return "File randomness: unavailable because the file is empty.\n"
 
+	var msg := "File randomness (entropy): %.2f / 8.00 — %s\n" % [
+		result["entropy"], result["entropy_level"]
+	]
+	msg += "This measures how unpredictable the file's bytes are; it is not a malware verdict.\n"
 	if result["entropy_level"] == "High":
-		msg += "\n Warning: File has high entropy."
-	return msg + "\n"
+		msg += "High randomness is common in compressed or encrypted files and does not confirm malware.\n"
+	return msg

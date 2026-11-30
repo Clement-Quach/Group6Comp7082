@@ -1,0 +1,104 @@
+[gd_scene format=3 uid="uid://bvbsionb24xb6"]
+
+[ext_resource type="Theme" uid="uid://niwv3juw0yu4" path="res://gui/styleboxes/screen/screen_theme.tres" id="1_knear"]
+[ext_resource type="StyleBox" uid="uid://baqq7axgjy1m3" path="res://gui/styleboxes/screen/screen_backgroud.tres" id="2_cdhui"]
+[ext_resource type="Script" uid="uid://ckgfy70japw8h" path="res://gui/screens/dashboard/dashboard.gd" id="3_knear"]
+[ext_resource type="StyleBox" uid="uid://c4qio3npn010h" path="res://gui/styleboxes/screen/screen_btn_style_box_flat.tres" id="4_knear"]
+[ext_resource type="StyleBox" uid="uid://7dsih1xnam6t" path="res://gui/styleboxes/screen/screen_hover_btn_style_box_flat.tres" id="5_knear"]
+[ext_resource type="StyleBox" uid="uid://b7xu86lm7efoq" path="res://gui/styleboxes/screen/screen_panel_container.tres" id="7_ei45h"]
+[ext_resource type="Script" uid="uid://b8ijw6x3sb10k" path="res://gui/parts/btn_single_function.gd" id="8_gcc1x"]
+[ext_resource type="Script" uid="uid://c2ogya4vuhqy1" path="res://gui/parts/ui_panel_header.gd" id="8_i3gb7"]
+[ext_resource type="Script" uid="uid://cawos1fu28udb" path="res://gui/screens/dashboard/btn_ask_ai.gd" id="9_gr0qf"]
+[ext_resource type="Script" uid="uid://cxw6k6nns81j2" path="res://gui/screens/dashboard/usageWidget.gd" id="10_cdhui"]
+[ext_resource type="Script" uid="uid://wld6tglbar10" path="res://gui/screens/dashboard/btn_generate_report.gd" id="10_rpdtw"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_i3gb7"]
+
+[node name="ScreenBase" type="PanelContainer" unique_id=2128346782 node_paths=PackedStringArray("terminal_slot")]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_knear")
+theme_override_styles/panel = ExtResource("2_cdhui")
+script = ExtResource("3_knear")
+terminal_slot = NodePath("HBoxContainer/PanelContainer")
+metadata/_custom_type_script = "uid://bmnx55m1087re"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=1311506063]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer" unique_id=996639789]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="ButtonSingleFunction" type="Button" parent="HBoxContainer/VBoxContainer" unique_id=264047831]
+layout_mode = 2
+size_flags_vertical = 3
+tooltip_text = "Choose a file and scan it for a virus"
+theme_override_styles/normal = ExtResource("4_knear")
+theme_override_styles/hover = ExtResource("5_knear")
+text = "Scan File"
+script = ExtResource("8_gcc1x")
+method_name = &"checkForVirus"
+metadata/_custom_type_script = "uid://b8ijw6x3sb10k"
+
+[node name="PanelContainer" type="PanelContainer" parent="HBoxContainer/VBoxContainer" unique_id=756714002]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = ExtResource("7_ei45h")
+
+[node name="UIPanelHeader" type="VBoxContainer" parent="HBoxContainer/VBoxContainer/PanelContainer" unique_id=504231277]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+script = ExtResource("8_i3gb7")
+title = "Usage"
+header_separation_override = 10
+metadata/_custom_type_script = "uid://c2ogya4vuhqy1"
+
+[node name="UsageWidget" type="PanelContainer" parent="HBoxContainer/VBoxContainer/PanelContainer/UIPanelHeader" unique_id=111851926]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxEmpty_i3gb7")
+script = ExtResource("10_cdhui")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="HBoxContainer/VBoxContainer" unique_id=1372216847]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="PromptInput" type="LineEdit" parent="HBoxContainer/VBoxContainer/HBoxContainer" unique_id=176340900]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = ExtResource("4_knear")
+placeholder_text = "Ask the AI..."
+
+[node name="BtnAskAi" type="Button" parent="HBoxContainer/VBoxContainer/HBoxContainer" unique_id=334073500 node_paths=PackedStringArray("input")]
+layout_mode = 2
+size_flags_vertical = 3
+tooltip_text = "Click to send your message to our AI"
+theme_override_styles/normal = ExtResource("4_knear")
+theme_override_styles/hover = ExtResource("5_knear")
+text = "Ask AI"
+script = ExtResource("9_gr0qf")
+input = NodePath("../PromptInput")
+
+[node name="BtnGenReport" type="Button" parent="HBoxContainer/VBoxContainer" unique_id=688190484]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/normal = ExtResource("4_knear")
+theme_override_styles/hover = ExtResource("5_knear")
+text = "Generate AI Report"
+script = ExtResource("10_rpdtw")
+
+[node name="PanelContainer" type="PanelContainer" parent="HBoxContainer" unique_id=2006991408]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[connection signal="pressed" from="HBoxContainer/VBoxContainer/HBoxContainer/BtnAskAi" to="HBoxContainer/VBoxContainer/HBoxContainer/BtnAskAi" method="_on_pressed"]
+[connection signal="pressed" from="HBoxContainer/VBoxContainer/BtnGenReport" to="HBoxContainer/VBoxContainer/BtnGenReport" method="_on_pressed"]
