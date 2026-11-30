@@ -1,4 +1,4 @@
-# Copy this file into your Godot project as res://unit/test_tool_main.gd to run it.
+# Copy this file into your Godot project as res://unit/main_tests/test_tool_main.gd to run it.
 # It tests tool_main's routing and decision logic with fake dependencies.
 # The fakes prevent UI dialogs, network requests, and real file operations.
 
@@ -8,14 +8,6 @@ const SAMPLE_FILE := "res://tests/sample.txt"
 const SAMPLE_DIR := "res://tests"
 const SAMPLE_BACKUP := "res://tests/sample.txt.bak_2026-01-01"
 const SAMPLE_ENCRYPTED := "res://tests/sample.txt.fencrypt"
-
-
-class FakeGui:
-	extends Node
-	var messages: Array[String] = []
-
-	func printToTerminal(message: String) -> void:
-		messages.append(message)
 
 
 class FakeFileDialogManager:
@@ -150,7 +142,7 @@ class FakeQuarantine:
 
 var _host: Node
 var _main: tool_main
-var _gui: FakeGui
+var _terminal: UITerminal
 var _dialog: FakeFileDialogManager
 var _ai: FakeAIManager
 var _backup: FakeBackupManager
@@ -162,17 +154,15 @@ var _quarantine: FakeQuarantine
 
 
 func before_each() -> void:
-	# tool_main expects Control beside it and FileDialogManager underneath it.
-	# Build that small part of the scene tree so its @onready paths resolve.
 	_host = Node.new()
-
-	_gui = FakeGui.new()
-	_gui.name = "Control"
-	_host.add_child(_gui)
 
 	_main = tool_main.new()
 	_main.name = "tool_main"
 	_host.add_child(_main)
+
+	_terminal = UITerminal.new()
+	_terminal.name = "UITerminal"
+	_host.add_child(_terminal)
 
 	_dialog = FakeFileDialogManager.new()
 	_dialog.name = "FileDialogManager"
@@ -196,11 +186,19 @@ func before_each() -> void:
 	_main.virusDatabase = _database
 	_main.virusQuarantine = _quarantine
 
-	# Put Nodes in the scene tree. This triggers tool_main's @onready bindings.
+	# Put Nodes in the scene tree so @onready bindings and UITerminal._ready() run.
 	add_child(_host)
+
+	# Connect the local _main instance's terminal_printed signal to _terminal so
+	# tests remain isolated from any global ToolMain autoload.
+	if _main.has_signal("terminal_printed") and not _main.terminal_printed.is_connected(_terminal._on_terminal_printed):
+		_main.terminal_printed.connect(_terminal._on_terminal_printed)
 
 
 func after_each() -> void:
+	if is_instance_valid(_main) and is_instance_valid(_terminal):
+		if _main.has_signal("terminal_printed") and _main.terminal_printed.is_connected(_terminal._on_terminal_printed):
+			_main.terminal_printed.disconnect(_terminal._on_terminal_printed)
 	if is_instance_valid(_host):
 		_host.free()
 
@@ -209,9 +207,9 @@ func _select_file(path: String) -> void:
 	_dialog.next_result = {"cancelled": false, "path": path}
 
 
-func test_print_to_terminal_forwards_message_to_gui() -> void:
+func test_print_to_terminal_emits_signal_to_ui_terminal() -> void:
 	_main.printToTerminal("hello")
-	assert_eq(_gui.messages, ["hello"])
+	assert_eq(_terminal.text, "hello")
 
 
 func test_check_for_virus_uses_selected_files_and_prints_results() -> void:
@@ -223,7 +221,7 @@ func test_check_for_virus_uses_selected_files_and_prints_results() -> void:
 	assert_eq(_dialog.last_mode, FileDialog.FILE_MODE_OPEN_FILES)
 	assert_eq(_dialog.last_filters, ["*.exe", "*.dll", "*.txt"])
 	assert_eq(_virus_check.checked_file_sets, [paths])
-	assert_eq(_gui.messages.back(), "virus scan result")
+	assert_true(_terminal.text.ends_with("virus scan result"))
 
 
 func test_check_directory_scans_selected_directory_and_prints_results() -> void:
@@ -234,7 +232,7 @@ func test_check_directory_scans_selected_directory_and_prints_results() -> void:
 	assert_eq(_dialog.last_mode, FileDialog.FILE_MODE_OPEN_DIR)
 	assert_true(_dialog.last_filters.is_empty())
 	assert_eq(_virus_check.checked_directories, [SAMPLE_DIR])
-	assert_eq(_gui.messages.back(), "directory scan result")
+	assert_true(_terminal.text.ends_with("directory scan result"))
 
 
 func test_add_file_as_virus_forwards_selected_file() -> void:
@@ -252,11 +250,11 @@ func test_update_definitions_calls_database_and_reports_success_or_error() -> vo
 	await _main.updateDefinitions()
 	assert_eq(_database.last_host, _main)
 	assert_false(_database.last_force)
-	assert_eq(_gui.messages.back(), "Definitions ready\n")
+	assert_true(_terminal.text.ends_with("Definitions ready\n"))
 
 	_database.update_result = {"error": ERR_CANT_CONNECT, "message": "offline"}
 	await _main.updateDefinitions()
-	assert_eq(_gui.messages.back(), "database update failed: offline\n")
+	assert_true(_terminal.text.ends_with("database update failed: offline\n"))
 
 
 func test_lock_and_restore_file_forward_selected_paths() -> void:
@@ -273,12 +271,12 @@ func test_lock_and_restore_file_forward_selected_paths() -> void:
 func test_ask_ai_ignores_blank_prompt_and_displays_answer() -> void:
 	await _main.askAI("   \n  ")
 	assert_eq(_ai.ask_count, 0)
-	assert_eq(_gui.messages.back(), "type a question first\n")
+	assert_true(_terminal.text.ends_with("type a question first\n"))
 
 	await _main.askAI("Is this safe?")
 	assert_eq(_ai.ask_count, 1)
 	assert_eq(_ai.last_prompt, "Is this safe?")
-	assert_eq(_gui.messages.back(), "AI: AI answer\n\n")
+	assert_true(_terminal.text.ends_with("AI: AI answer\n\n"))
 
 
 func test_generate_report_uses_scan_results_and_prints_report() -> void:
@@ -303,7 +301,7 @@ func test_backup_commands_forward_paths_and_reject_plain_bak_file() -> void:
 
 	_select_file("res://tests/old.bak")
 	await _main.decompressFile()
-	assert_eq(_gui.messages.back(), "Cannot select .bak files for this operation.\n")
+	assert_true(_terminal.text.ends_with("Cannot select .bak files for this operation.\n"))
 
 	_select_file(SAMPLE_BACKUP)
 	await _main.decompressFile()
@@ -317,10 +315,10 @@ func test_backup_commands_forward_paths_and_reject_plain_bak_file() -> void:
 
 func test_network_commands_and_full_scan_use_scanner_results() -> void:
 	_main.networkScan()
-	assert_eq(_gui.messages.back(), "ARP results")
+	assert_true(_terminal.text.ends_with("ARP results"))
 
 	_main.portScan()
-	assert_eq(_gui.messages.back(), "Port results")
+	assert_true(_terminal.text.ends_with("Port results"))
 
 	var result := _main.runFullScan()
 	assert_eq(result, {"network": "ARP results", "ports": "Port results"})
@@ -377,4 +375,4 @@ func test_cancelled_dialogs_skip_work() -> void:
 	assert_true(_quarantine.restored_files.is_empty())
 	assert_true(_backup.calls.is_empty())
 	assert_true(_encryptor.calls.is_empty())
-	assert_eq(_gui.messages, ["file backup cancelled"])
+	assert_true(_terminal.text.ends_with("file backup cancelled"))
