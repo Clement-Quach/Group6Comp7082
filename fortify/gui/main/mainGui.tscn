@@ -20,6 +20,7 @@
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8htuv"]
 bg_color = Color(0.07058824, 0.07058824, 0.07058824, 1)
+border_width_bottom = 1
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0a0q1"]
 bg_color = Color(0.07058824, 0.07058824, 0.07058824, 1)
@@ -140,7 +141,6 @@ script = ExtResource("7_14805")
 route_id = "dashboard"
 item_title = "Dashboard"
 item_icon = ExtResource("5_ghx0n")
-item_font_size = null
 metadata/_custom_type_script = "uid://dvefig0be8e40"
 
 [node name="VirusScan" type="Button" parent="PanelContainer/Sidebar/ItemsContainer" unique_id=748335233]
@@ -155,7 +155,6 @@ script = ExtResource("7_14805")
 route_id = "virus_check"
 item_title = "Virus Scan"
 item_icon = ExtResource("9_s1obo")
-item_font_size = null
 metadata/_custom_type_script = "uid://dvefig0be8e40"
 
 [node name="NetworkTools" type="Button" parent="PanelContainer/Sidebar/ItemsContainer" unique_id=1891824216]
@@ -170,7 +169,6 @@ script = ExtResource("7_14805")
 route_id = "network_tool"
 item_title = "Network Tools"
 item_icon = ExtResource("10_od1vc")
-item_font_size = null
 metadata/_custom_type_script = "uid://dvefig0be8e40"
 
 [node name="Metrics" type="Button" parent="PanelContainer/Sidebar/ItemsContainer" unique_id=1527440384]
@@ -185,7 +183,6 @@ script = ExtResource("7_14805")
 route_id = "metrics"
 item_title = "Metrics"
 item_icon = ExtResource("12_od1vc")
-item_font_size = null
 metadata/_custom_type_script = "uid://dvefig0be8e40"
 
 [node name="Encryption" type="Button" parent="PanelContainer/Sidebar/ItemsContainer" unique_id=1354389565]
@@ -200,7 +197,6 @@ script = ExtResource("7_14805")
 route_id = "encryption"
 item_title = "Encryption"
 item_icon = ExtResource("12_qrjbd")
-item_font_size = null
 metadata/_custom_type_script = "uid://dvefig0be8e40"
 
 [node name="FileBackup" type="Button" parent="PanelContainer/Sidebar/ItemsContainer" unique_id=1437011633]
@@ -215,7 +211,6 @@ script = ExtResource("7_14805")
 route_id = "file_backup"
 item_title = "Backup"
 item_icon = ExtResource("13_qi6qq")
-item_font_size = null
 metadata/_custom_type_script = "uid://dvefig0be8e40"
 
 [node name="FileIntegrity" type="Button" parent="PanelContainer/Sidebar/ItemsContainer" unique_id=1410748074]
@@ -229,7 +224,6 @@ icon_alignment = 1
 script = ExtResource("7_14805")
 route_id = "file_integrity"
 item_icon = ExtResource("14_iefiy")
-item_font_size = null
 metadata/_custom_type_script = "uid://dvefig0be8e40"
 
 [node name="UITerminal" type="TextEdit" parent="." unique_id=1621494879]

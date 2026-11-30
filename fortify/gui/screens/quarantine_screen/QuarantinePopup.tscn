@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://eulfi2igpda5"]
+
+[ext_resource type="Theme" uid="uid://niwv3juw0yu4" path="res://gui/styleboxes/screen/screen_theme.tres" id="1_fm4o6"]
+[ext_resource type="StyleBox" uid="uid://baqq7axgjy1m3" path="res://gui/styleboxes/screen/screen_backgroud.tres" id="2_hprxf"]
+[ext_resource type="StyleBox" uid="uid://b7xu86lm7efoq" path="res://gui/styleboxes/screen/screen_panel_container.tres" id="3_ow22x"]
+[ext_resource type="Script" uid="uid://bpgpjutm11pum" path="res://gui/parts/ui_panel.gd" id="4_fm4o6"]
+[ext_resource type="Script" uid="uid://c2ogya4vuhqy1" path="res://gui/parts/ui_panel_header.gd" id="5_fm4o6"]
+
+[node name="PopUpTemplate" type="Control" unique_id=1695006277]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_fm4o6")
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=844963434]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = ExtResource("2_hprxf")
+
+[node name="UIPanel" type="PanelContainer" parent="PanelContainer" unique_id=1475113786]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = ExtResource("3_ow22x")
+script = ExtResource("4_fm4o6")
+metadata/_custom_type_script = "uid://bpgpjutm11pum"
+
+[node name="UIPanelHeader" type="VBoxContainer" parent="PanelContainer/UIPanel" unique_id=1763658335]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+script = ExtResource("5_fm4o6")
+title = ""
+metadata/_custom_type_script = "uid://c2ogya4vuhqy1"

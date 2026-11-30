@@ -30,6 +30,10 @@ window/size/viewport_height=800
 
 project/assembly_name="fortify"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/gut/plugin.cfg")
+
 [physics]
 
 3d/physics_engine="Jolt Physics"
