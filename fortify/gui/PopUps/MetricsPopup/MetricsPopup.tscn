@@ -36,18 +36,45 @@ layout_mode = 2
 size_flags_vertical = 3
 theme_override_styles/panel = ExtResource("2_ydi0o")
 
-[node name="HourUsagePanel" type="VBoxContainer" parent="PanelContainer/VBoxContainer/PanelContainer2" unique_id=1912367169]
+[node name="UIPanelHeader" type="VBoxContainer" parent="PanelContainer/VBoxContainer/PanelContainer2" unique_id=439840749]
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+title = "Resource Usage"
+metadata/_custom_type_script = "uid://c2ogya4vuhqy1"
+
+[node name="UsagePanel" type="VBoxContainer" parent="PanelContainer/VBoxContainer/PanelContainer2/UIPanelHeader" unique_id=1912367169]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 4
 script = ExtResource("3_ydi0o")
 metadata/_custom_type_script = "uid://b2tw4w2w6gwl5"
 
-[node name="PanelContainer" type="PanelContainer" parent="PanelContainer/VBoxContainer" unique_id=981704910]
+[node name="UIPanel" type="PanelContainer" parent="PanelContainer/VBoxContainer" unique_id=272232481]
 layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_styles/panel = ExtResource("2_ydi0o")
 
-[node name="AnomalyPanel" type="VBoxContainer" parent="PanelContainer/VBoxContainer/PanelContainer" unique_id=1635260362]
+metadata/_custom_type_script = "uid://bpgpjutm11pum"
+
+[node name="UIPanelHeader" type="VBoxContainer" parent="PanelContainer/VBoxContainer/UIPanel" unique_id=1063261819]
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+title = "Anomaly Monitor"
+metadata/_custom_type_script = "uid://c2ogya4vuhqy1"
+
+[node name="AnomalyPanel" type="VBoxContainer" parent="PanelContainer/VBoxContainer/UIPanel/UIPanelHeader" unique_id=1635260362]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 4
 script = ExtResource("2_nixlw")
 metadata/_custom_type_script = "uid://dtpnsr6djihkd"
 

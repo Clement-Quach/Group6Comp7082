@@ -1,13 +1,14 @@
+@tool
 extends MetricsPanel
-class_name HourUsagePanel
+class_name UsagePanel
 
 const MAX_TOP_PROCS := 10
 const CPU_CELL_W := 72.0
 const RAM_CELL_W := 82.0
 
-
 var _cpu_chip: Chip
 var _ram_chip: Chip
+var _mode_pill: PanelContainer
 var _mode_lbl: Label
 var _scroll: ScrollContainer
 var _sb_spacer: Control
@@ -129,24 +130,63 @@ func _left_separation() -> int:
 	return 2
 
 
-func _build_panel_ui(hrow: HBoxContainer, left: VBoxContainer, graph: UsageGraph) -> void:
-	_mode_lbl = Label.new()
-	_mode_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_mode_lbl.mouse_filter = Control.MOUSE_FILTER_STOP
-	_mode_lbl.tooltip_text = "Return to live"
-	_mode_lbl.add_theme_font_size_override("font_size", 11)
-	_mode_lbl.gui_input.connect(_on_mode_pill_gui_input)
-	hrow.add_child(_mode_lbl)
+func _set_mode_pill(text: String, color: Color, clickable: bool, show_pill: bool) -> void:
+	if _mode_pill == null or _mode_lbl == null:
+		return
+	_mode_pill.visible = show_pill and not text.is_empty()
+	_mode_lbl.text = text
+	_mode_pill.tooltip_text = "Return to live" if clickable else ""
+	_mode_pill.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if clickable else Control.CURSOR_ARROW
+	if show_pill:
+		_mode_lbl.add_theme_color_override("font_color", color)
+		_mode_pill.add_theme_stylebox_override("panel", pill_style(color))
+	else:
+		_mode_lbl.remove_theme_color_override("font_color")
+		_mode_pill.remove_theme_stylebox_override("panel")
 
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hrow.add_child(spacer)
+
+func _apply_error_state(message: String) -> void:
+	_pinned_t = -1.0
+	if _cpu_chip != null:
+		_cpu_chip.set_text("CPU --")
+	if _ram_chip != null:
+		_ram_chip.set_text("RAM --")
+	_set_mode_pill("Error", UsageGraph.BAD_COLOR, false, true)
+	if _empty_lbl != null:
+		_empty_lbl.text = message
+	_show_procs([])
+	if _graph != null:
+		_graph.set_selected(-1)
+		_graph.set_markers([])
+
+
+func _is_sampler_error(_tool_main: tool_main) -> bool:
+	if _tool_main == null or not is_instance_valid(_tool_main):
+		return false
+	var status: Dictionary = _tool_main.getMetricStatus()
+	return str(status.get("state", "")) == "error"
+
+
+func _build_panel_ui(_hrow: HBoxContainer, left: VBoxContainer, graph: UsageGraph) -> void:
+	_rows.clear()
+
+	_mode_pill = PanelContainer.new()
+	_mode_pill.mouse_filter = Control.MOUSE_FILTER_STOP
+	_mode_pill.visible = false
+	if not _mode_pill.gui_input.is_connected(_on_mode_pill_gui_input):
+		_mode_pill.gui_input.connect(_on_mode_pill_gui_input)
+
+	_mode_lbl = Label.new()
+	_mode_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_mode_lbl.add_theme_font_size_override("font_size", 11)
+	_mode_pill.add_child(_mode_lbl)
+	add_header_left(_mode_pill)
 
 	_cpu_chip = Chip.new(UsageGraph.CPU_COLOR, "CPU --")
-	hrow.add_child(_cpu_chip)
+	add_header_right(_cpu_chip)
 
 	_ram_chip = Chip.new(UsageGraph.RAM_COLOR, "RAM --")
-	hrow.add_child(_ram_chip)
+	add_header_right(_ram_chip)
 
 	left.add_child(_build_column_header())
 
@@ -172,14 +212,34 @@ func _build_panel_ui(hrow: HBoxContainer, left: VBoxContainer, graph: UsageGraph
 		_rows.append(row)
 
 	var vbar := _scroll.get_v_scroll_bar()
-	_sb_spacer.custom_minimum_size.x = vbar.get_combined_minimum_size().x
-	_sb_spacer.visible = vbar.visible
-	vbar.visibility_changed.connect(func(): _sb_spacer.visible = vbar.visible)
+	if _sb_spacer != null and vbar != null:
+		_sb_spacer.custom_minimum_size.x = vbar.get_combined_minimum_size().x
+		_sb_spacer.visible = vbar.visible
+		var sync_spacer := func() -> void:
+			if is_instance_valid(_sb_spacer) and is_instance_valid(vbar):
+				_sb_spacer.visible = vbar.visible
+		if not vbar.visibility_changed.is_connected(sync_spacer):
+			vbar.visibility_changed.connect(sync_spacer)
 
-	graph.set_selectable(true)
-	graph.clicked.connect(_on_graph_clicked)
+	if graph != null:
+		graph.set_selectable(true)
+		if not graph.clicked.is_connected(_on_graph_clicked):
+			graph.clicked.connect(_on_graph_clicked)
 
 	_style_sort_buttons()
+
+
+func _on_tools_missing() -> void:
+	_pinned_t = -1.0
+	_cpu_chip.set_text("CPU --")
+	_ram_chip.set_text("RAM --")
+	_set_mode_pill("Unavailable", UsageGraph.WARN_COLOR, false, true)
+	_empty_lbl.text = "Metrics tools not found."
+	_show_procs([])
+
+
+func _on_error(err: Error) -> void:
+	_apply_error_state("Metrics unavailable (code %d)" % err)
 
 
 func _build_column_header() -> HBoxContainer:
@@ -251,10 +311,14 @@ func _style_sort_buttons() -> void:
 func _on_sort_pressed(key: String) -> void:
 	_sort_metric = key
 	_style_sort_buttons()
+	if not _has_live_tools() or _is_sampler_error(tools):
+		return
 	_update_view(tools.getLongMetricSamples())
 
 
 func _on_graph_clicked(i: int) -> void:
+	if not _has_live_tools() or _is_sampler_error(tools):
+		return
 	var samples := tools.getLongMetricSamples()
 	if i < 0 or i >= samples.size():
 		return
@@ -271,21 +335,43 @@ func _on_mode_pill_gui_input(event: InputEvent) -> void:
 
 func _on_live_pressed() -> void:
 	_pinned_t = -1.0
+	if not _has_live_tools() or _is_sampler_error(tools):
+		return
 	_update_view(tools.getLongMetricSamples())
 
 
-func _on_refresh(_tool_main: tool_main) -> void:
-	var samples := tools.getLongMetricSamples()
-	_graph.set_samples(samples)
+func _on_status_changed(tool_main_ref: tool_main) -> void:
+	if not _has_live_tools():
+		_on_tools_missing()
+		return
+	if _is_sampler_error(tool_main_ref):
+		_apply_error_state("Performance sampler stopped due to errors")
+		return
+	_update_view(tool_main_ref.getLongMetricSamples())
 
-	var markers: Array = []
-	if not samples.is_empty():
-		var last: Dictionary = samples[samples.size() - 1]
-		var last_cpu := float(last.get("cpu", 0.0))
-		var last_ram := float(last.get("ram", 0.0))
-		markers.append({"value": last_cpu, "color": UsageGraph.CPU_COLOR, "text": "CPU %.0f%%" % last_cpu, "style": UsageGraph.MarkerStyle.LABEL_ONLY})
-		markers.append({"value": last_ram, "color": UsageGraph.RAM_COLOR, "text": "RAM %.0f%%" % last_ram, "style": UsageGraph.MarkerStyle.LABEL_ONLY})
-	_graph.set_markers(markers)
+
+func _on_refresh(tool_main_ref: tool_main) -> void:
+	if not _has_live_tools():
+		_on_tools_missing()
+		return
+
+	if _is_sampler_error(tool_main_ref):
+		_apply_error_state("Performance sampler stopped due to errors")
+		return
+
+	_empty_lbl.text = "Collecting data..."
+	var samples := tool_main_ref.getLongMetricSamples()
+	if _graph != null:
+		_graph.set_samples(samples)
+
+		var markers: Array = []
+		if not samples.is_empty():
+			var last: Dictionary = samples[samples.size() - 1]
+			var last_cpu := float(last.get("cpu", 0.0))
+			var last_ram := float(last.get("ram", 0.0))
+			markers.append({"value": last_cpu, "color": UsageGraph.CPU_COLOR, "text": "CPU %.0f%%" % last_cpu, "style": UsageGraph.MarkerStyle.LABEL_ONLY})
+			markers.append({"value": last_ram, "color": UsageGraph.RAM_COLOR, "text": "RAM %.0f%%" % last_ram, "style": UsageGraph.MarkerStyle.LABEL_ONLY})
+		_graph.set_markers(markers)
 
 	_update_view(samples)
 
@@ -304,14 +390,13 @@ func _view_index(samples: Array) -> int:
 func _update_view(samples: Array) -> void:
 	var idx := _view_index(samples)
 	var pinned := _pinned_t >= 0.0
-	_graph.set_selected(idx if pinned else -1)
+	if _graph != null:
+		_graph.set_selected(idx if pinned else -1)
 
 	if idx < 0:
 		_cpu_chip.set_text("CPU --")
 		_ram_chip.set_text("RAM --")
-		_mode_lbl.text = ""
-		_mode_lbl.mouse_default_cursor_shape = Control.CURSOR_ARROW
-		_mode_lbl.remove_theme_stylebox_override("normal")
+		_set_mode_pill("", Color.WHITE, false, false)
 		_show_procs([])
 		return
 
@@ -321,10 +406,8 @@ func _update_view(samples: Array) -> void:
 	_ram_chip.set_text("RAM %.0f%%" % float(s["ram"]))
 
 	var mode_col := UsageGraph.WARN_COLOR if pinned else UsageGraph.GOOD_COLOR
-	_mode_lbl.text = ("Snapshot  %s  ×" % clock) if pinned else "LIVE"
-	_mode_lbl.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if pinned else Control.CURSOR_ARROW
-	_mode_lbl.add_theme_color_override("font_color", mode_col)
-	_mode_lbl.add_theme_stylebox_override("normal", pill_style(mode_col))
+	var mode_text := ("Snapshot  %s  ×" % clock) if pinned else "LIVE"
+	_set_mode_pill(mode_text, mode_col, pinned, true)
 
 	_show_procs(s.get("top_cpu" if _sort_metric == "cpu" else "top_ram", []))
 
