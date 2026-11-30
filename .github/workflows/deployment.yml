@@ -41,7 +41,7 @@ jobs:
         uses: lihop/setup-godot@v3
         with:
           version: 4.7.2
-          include-templates: true
+          export-templates: true
 
       - name: Import Godot project
         run: godot --headless --path fortify --editor --quit
