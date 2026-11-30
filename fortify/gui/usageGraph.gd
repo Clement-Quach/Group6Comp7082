@@ -1,3 +1,4 @@
+@tool
 extends Control
 class_name UsageGraph
 ## CPU / RAM line graph with quartered gridlines, start/end timestamps,
@@ -46,6 +47,30 @@ func _init() -> void:
 
 func _ready() -> void:
 	_update_cursor()
+	if Engine.is_editor_hint() and _cpu.is_empty():
+		_seed_editor_preview()
+
+
+func _seed_editor_preview() -> void:
+	var count := 24
+	var now := Time.get_unix_time_from_system()
+	var times := PackedFloat64Array()
+	var cpu := PackedFloat32Array()
+	var ram := PackedFloat32Array()
+	times.resize(count)
+	cpu.resize(count)
+	ram.resize(count)
+
+	for i in count:
+		var t := float(i) / float(count - 1)
+		times[i] = now - float(count - 1 - i)
+		cpu[i] = clampf(35.0 + 25.0 * sin(t * TAU * 1.5) + 12.0 * cos(t * TAU * 3.0), 5.0, 95.0)
+		ram[i] = clampf(52.0 + 10.0 * cos(t * TAU * 0.75) + 4.0 * sin(t * TAU * 2.0), 10.0, 95.0)
+
+	set_data(times, cpu, ram)
+	set_markers([
+		{"value": 80.0, "color": WARN_COLOR, "text": "80%", "style": MarkerStyle.DASHED},
+	])
 
 
 func set_selectable(enabled: bool) -> void:
@@ -296,7 +321,7 @@ func _draw_hover(font: Font, r: Rect2) -> void:
 		draw_rect(t_rect, Color(1, 1, 1, 0.35), false, 1.0)
 		draw_string(font, Vector2(tx + 4.0, ty + 2.0 + font.get_ascent(FONT_SIZE)), t_txt,
 				HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, t_col)
-				
+
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
@@ -310,6 +335,8 @@ func _gui_input(event: InputEvent) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_MOUSE_EXIT:
 		_set_hover(-1)
+	elif what == NOTIFICATION_RESIZED or what == NOTIFICATION_THEME_CHANGED:
+		queue_redraw()
 
 
 func _index_at(x: float) -> int:
