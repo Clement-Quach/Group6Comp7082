@@ -1,0 +1,40 @@
+
+name: Godot Unit Tests
+
+"on":
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  unit-tests:
+    name: Run GUT Unit Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Godot
+        uses: lihop/setup-godot@v3
+        with:
+          version: 4.6.2
+
+      - name: Import Godot project
+        run: godot --headless --path . --import
+
+      - name: Run GUT tests
+        run: |
+          godot --headless --path . \
+            -s addons/gut/gut_cmdln.gd \
+            -gdir=res://unit/main_tests \
+            -gexit \
+            -gjunit_xml_file=res://gut-results.xml
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gut-test-results
+          path: gut-results.xml
+          if-no-files-found: ignore
