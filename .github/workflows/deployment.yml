@@ -1,0 +1,69 @@
+name: Deploy Demo Builds
+
+"on":
+  push:
+    branches: [ main ]  # Automatically deploys & tags whenever code is merged to main
+  workflow_dispatch:    # Also lets you click "Run workflow" manually
+
+permissions:
+  contents: write       # Needed to push new version tags and create GitHub Releases
+
+jobs:
+  build-and-release:
+    name: Build, Auto-Tag & Release Demos
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Required so git can see previous version tags
+
+      - name: Generate Next Version Tag
+        id: version
+        run: |
+          git fetch --tags
+          LATEST_TAG=$(git tag --sort=-v:refname | head -n 1)
+          if [ -z "$LATEST_TAG" ]; then
+            NEXT_TAG="v0.1.0"
+          else
+            # Strips 'v' and increments the last number (e.g., v0.1.0 -> v0.1.1)
+            BASE=$(echo "$LATEST_TAG" | sed 's/^v//')
+            MAJOR=$(echo "$BASE" | cut -d. -f1)
+            MINOR=$(echo "$BASE" | cut -d. -f2)
+            PATCH=$(echo "$BASE" | cut -d. -f3)
+            NEXT_TAG="v${MAJOR}.${MINOR}.$((PATCH + 1))"
+          fi
+          echo "TAG=$NEXT_TAG" >> $GITHUB_OUTPUT
+          echo "Creating release version: $NEXT_TAG"
+
+      - name: Install Godot & Export Templates
+        uses: lihop/setup-godot@v3
+        with:
+          version: 4.7.2
+          export-templates: true
+
+      - name: Import Godot project
+        run: godot --headless --path fortify --editor --quit
+
+      - name: Export Linux & Windows Demos
+        run: |
+          mkdir -p builds/linux builds/windows
+          godot --headless --path fortify --export-release "Linux" ../builds/linux/fortify-demo.x86_64
+          godot --headless --path fortify --export-release "Windows Desktop" ../builds/windows/fortify-demo.exe
+
+      - name: Zip Builds
+        run: |
+          (cd builds/linux && zip -r ../../fortify-linux-${{ steps.version.outputs.TAG }}.zip .)
+          (cd builds/windows && zip -r ../../fortify-windows-${{ steps.version.outputs.TAG }}.zip .)
+
+      - name: Create GitHub Release & Tag
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.TAG }}
+          name: Fortify Demo ${{ steps.version.outputs.TAG }}
+          files: |
+            fortify-linux-${{ steps.version.outputs.TAG }}.zip
+            fortify-windows-${{ steps.version.outputs.TAG }}.zip
+          generate_release_notes: true
+
