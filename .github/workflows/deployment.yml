@@ -19,6 +19,12 @@ jobs:
         with:
           fetch-depth: 0  # Required so git can see previous version tags
 
+      - name: Create secrets.cfg
+        run: |
+          cat << 'EOF' > fortify/secrets.cfg
+          ${{ secrets.GROQ_SECRET }}
+          EOF
+
       - name: Generate Next Version Tag
         id: version
         run: |
