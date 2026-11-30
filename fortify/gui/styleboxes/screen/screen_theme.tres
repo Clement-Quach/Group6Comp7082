@@ -7,6 +7,7 @@
 [ext_resource type="StyleBox" uid="uid://b517ufat2q6n7" path="res://gui/styleboxes/screen/screen_panel_header.tres" id="5_kmuob"]
 
 [resource]
+Button/colors/font_color = Color(1, 1, 1, 1)
 Button/styles/hover = ExtResource("1_fjfgs")
 Button/styles/normal = ExtResource("2_hcpe5")
 ScreenBase/styles/panel = ExtResource("3_qgqmq")

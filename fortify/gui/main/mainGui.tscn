@@ -56,12 +56,10 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_cnxix")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer" unique_id=1778374499]
 layout_mode = 2
-theme_override_constants/separation = 0
 
 [node name="Spacer" type="Control" parent="PanelContainer/HBoxContainer" unique_id=991592366]
-custom_maximum_size = Vector2(80, -1)
+custom_minimum_size = Vector2(80, 0)
 layout_mode = 2
-size_flags_horizontal = 3
 
 [node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer/HBoxContainer" unique_id=1328247582]
 layout_mode = 2
@@ -113,7 +111,6 @@ theme_override_constants/separation = 0
 
 [node name="SidebarItem" type="Button" parent="PanelContainer/Sidebar/ItemsContainer" unique_id=1293964396]
 custom_minimum_size = Vector2(80, 80)
-custom_maximum_size = Vector2(-1, 80)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 1
@@ -133,6 +130,7 @@ metadata/_custom_type_script = "uid://dvefig0be8e40"
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 size_flags_horizontal = 3
+tooltip_text = "Return to Dashboard"
 mouse_filter = 1
 toggle_mode = true
 alignment = 0
@@ -147,6 +145,7 @@ metadata/_custom_type_script = "uid://dvefig0be8e40"
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 size_flags_horizontal = 3
+tooltip_text = "Check your computer for viruses"
 mouse_filter = 1
 toggle_mode = true
 alignment = 0
@@ -161,6 +160,7 @@ metadata/_custom_type_script = "uid://dvefig0be8e40"
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 size_flags_horizontal = 3
+tooltip_text = "See who's on your network"
 mouse_filter = 1
 toggle_mode = true
 alignment = 0
@@ -175,6 +175,7 @@ metadata/_custom_type_script = "uid://dvefig0be8e40"
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 size_flags_horizontal = 3
+tooltip_text = "See your computer's performance"
 mouse_filter = 1
 toggle_mode = true
 alignment = 0
@@ -189,6 +190,7 @@ metadata/_custom_type_script = "uid://dvefig0be8e40"
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 size_flags_horizontal = 3
+tooltip_text = "Lock or Unlock a file"
 mouse_filter = 1
 toggle_mode = true
 alignment = 0
@@ -203,6 +205,7 @@ metadata/_custom_type_script = "uid://dvefig0be8e40"
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 size_flags_horizontal = 3
+tooltip_text = "Create a backup of your important files"
 mouse_filter = 1
 toggle_mode = true
 alignment = 0
@@ -217,6 +220,7 @@ metadata/_custom_type_script = "uid://dvefig0be8e40"
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 size_flags_horizontal = 3
+tooltip_text = "Check if your file has been changed since last time"
 mouse_filter = 1
 toggle_mode = true
 alignment = 0
@@ -233,6 +237,7 @@ offset_top = 2.0
 offset_right = 1200.0
 offset_bottom = 800.0
 size_flags_horizontal = 3
+tooltip_text = "Results go here"
 placeholder_text = "Scan results and file action status will appear here."
 editable = false
 wrap_mode = 1

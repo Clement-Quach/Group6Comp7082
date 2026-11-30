@@ -1,11 +1,10 @@
 [gd_scene format=3 uid="uid://bel3xit7rnipp"]
 
 [ext_resource type="Theme" uid="uid://niwv3juw0yu4" path="res://gui/styleboxes/screen/screen_theme.tres" id="1_5recj"]
+[ext_resource type="StyleBox" uid="uid://baqq7axgjy1m3" path="res://gui/styleboxes/screen/screen_backgroud.tres" id="2_k6ei4"]
 [ext_resource type="Script" uid="uid://b8ijw6x3sb10k" path="res://gui/parts/btn_single_function.gd" id="3_d1tpa"]
 [ext_resource type="Script" uid="uid://bmnx55m1087re" path="res://gui/screens/screen_base.gd" id="3_ti327"]
 [ext_resource type="Script" uid="uid://jk6sw25k21se" path="res://gui/parts/ui_terminal.gd" id="4_akqj6"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_akqj6"]
 
 [node name="ScreenBase" type="PanelContainer" unique_id=2128346782]
 anchors_preset = 15
@@ -14,12 +13,13 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("1_5recj")
+theme_override_styles/panel = ExtResource("2_k6ei4")
 script = ExtResource("3_ti327")
 metadata/_custom_type_script = "uid://bmnx55m1087re"
 
 [node name="Panel" type="Panel" parent="." unique_id=943259884]
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_akqj6")
+theme_override_styles/panel = ExtResource("2_k6ei4")
 
 [node name="ScanNetwork" type="Button" parent="Panel" unique_id=1587916121]
 layout_mode = 0
@@ -27,6 +27,7 @@ offset_left = 75.0
 offset_top = 119.0
 offset_right = 225.0
 offset_bottom = 199.0
+tooltip_text = "Scan who is on your wifi"
 text = "Local Devices"
 script = ExtResource("3_d1tpa")
 method_name = &"networkScan"
@@ -38,6 +39,7 @@ offset_left = 75.0
 offset_top = 214.0
 offset_right = 225.0
 offset_bottom = 294.0
+tooltip_text = "Scan what comes and goes from your computer"
 text = "Listening Ports"
 script = ExtResource("3_d1tpa")
 method_name = &"portScan"
