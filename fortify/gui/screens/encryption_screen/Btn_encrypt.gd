@@ -1,5 +1,4 @@
 extends Button
-@onready var tools: tool_main = get_node("/root/Main/ToolMain")
 @onready var overwrite:CheckButton =$"../overwriteButton"
 @onready var password:TextEdit = $"../password"
 
@@ -14,8 +13,8 @@ func _on_pressed() -> void:
 	
 	if overwrite.button_pressed:
 		GlobalLogger.InfoLog("encrypt in place pressed")
-		tools.encrypt_in_place(password.text)
+		ToolMain.encrypt_in_place(password.text)
 	else:
 		GlobalLogger.InfoLog("encrypt and copy pressed")
-		tools.encrypt(password.text)
+		ToolMain.encrypt(password.text)
 		

@@ -6,8 +6,6 @@
 [ext_resource type="Script" uid="uid://jk6sw25k21se" path="res://gui/parts/ui_terminal.gd" id="4_8lu61"]
 [ext_resource type="Script" uid="uid://b8ijw6x3sb10k" path="res://gui/parts/btn_single_function.gd" id="4_si0dx"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vfdbe"]
-
 [node name="ScreenBase" type="PanelContainer" unique_id=2128346782]
 anchors_preset = 15
 anchor_right = 1.0
@@ -21,7 +19,7 @@ metadata/_custom_type_script = "uid://bmnx55m1087re"
 
 [node name="Panel" type="Panel" parent="." unique_id=1784363014]
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_vfdbe")
+theme_override_styles/panel = ExtResource("2_kxtpg")
 
 [node name="VirusCheck" type="Button" parent="Panel" unique_id=2000677598]
 layout_mode = 0

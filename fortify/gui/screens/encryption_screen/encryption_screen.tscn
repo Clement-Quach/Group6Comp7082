@@ -2,24 +2,25 @@
 
 [ext_resource type="Theme" uid="uid://niwv3juw0yu4" path="res://gui/styleboxes/screen/screen_theme.tres" id="1_qg5dc"]
 [ext_resource type="Script" uid="uid://bmnx55m1087re" path="res://gui/screens/screen_base.gd" id="2_kmq4i"]
+[ext_resource type="StyleBox" uid="uid://baqq7axgjy1m3" path="res://gui/styleboxes/screen/screen_backgroud.tres" id="2_ry87o"]
 [ext_resource type="Script" uid="uid://cixfacpnr22vu" path="res://gui/screens/encryption_screen/btn_decrypt.gd" id="3_ry87o"]
 [ext_resource type="Script" uid="uid://db5n8cd2k7f8s" path="res://gui/screens/encryption_screen/Btn_encrypt.gd" id="4_p7inw"]
 [ext_resource type="Script" uid="uid://jk6sw25k21se" path="res://gui/parts/ui_terminal.gd" id="5_s3qtp"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_crvlg"]
-
 [node name="ScreenBase" type="PanelContainer" unique_id=2128346782]
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("1_qg5dc")
+theme_override_styles/panel = ExtResource("2_ry87o")
 script = ExtResource("2_kmq4i")
 metadata/_custom_type_script = "uid://bmnx55m1087re"
 
 [node name="Panel" type="Panel" parent="." unique_id=1058183480]
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_crvlg")
+theme_override_styles/panel = ExtResource("2_ry87o")
 
 [node name="decrypt" type="Button" parent="Panel" unique_id=1646156390]
 layout_mode = 0

@@ -6,8 +6,6 @@
 [ext_resource type="Script" uid="uid://bmnx55m1087re" path="res://gui/screens/screen_base.gd" id="3_ti327"]
 [ext_resource type="Script" uid="uid://jk6sw25k21se" path="res://gui/parts/ui_terminal.gd" id="4_akqj6"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_akqj6"]
-
 [node name="ScreenBase" type="PanelContainer" unique_id=2128346782]
 anchors_preset = 15
 anchor_right = 1.0
@@ -21,7 +19,7 @@ metadata/_custom_type_script = "uid://bmnx55m1087re"
 
 [node name="Panel" type="Panel" parent="." unique_id=943259884]
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_akqj6")
+theme_override_styles/panel = ExtResource("2_k6ei4")
 
 [node name="ScanNetwork" type="Button" parent="Panel" unique_id=1587916121]
 layout_mode = 0
