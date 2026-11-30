@@ -13,6 +13,8 @@ Sections, each title on its own line: Summary, Findings, Risk Level, Recommended
 
 Rules:
 - Use only the given results; never invent devices, IPs, ports, or threats.
+- Explain findings in plain language while preserving exact addresses, ports, and other useful technical details.
+- A local neighbor table may omit devices. Do not present it as a complete list of everyone on Wi-Fi.
 - An open port is not automatically a vulnerability. Separate confirmed findings from possible concerns.
 - If nothing is concerning, or the scan failed or was incomplete, say so.
 - Risk level: low, medium, or high.
@@ -23,7 +25,7 @@ const MAX_LOG_CHARS := 8000
 const VIRUS_REPORT_SYSTEM := """
 You are a security analyst in an antivirus app. Write a report from today's virus scan log.
 
-Log notes: "virus found" is a confirmed hash match (quarantine attempted). "file not found" means not scanned. Suspicious-string and entropy results are heuristics, not proof. A count of files with no match is included.
+Log notes: "KNOWN THREAT SIGNATURE MATCH" means a file hash matched an official or user signature. Read the separate quarantine status to see whether the file was actually moved. "REVIEW RECOMMENDED" means a heuristic indicator was found; it is not proof of malware. "PARTIAL ANALYSIS" means one or more heuristic checks could not run. "NO KNOWN MATCH OR HEURISTIC FLAGS" means no signature match or heuristic warning was found, not a guarantee that the file is safe. "NOT SCANNED" means no result is available for that file. The no-signature-match count can include files marked for heuristic review.
 
 Sections, each title on its own line: Summary, Confirmed Detections, Suspicious Indicators, Risk Level, Recommended Actions.
 
@@ -42,7 +44,7 @@ const VIRUS_LOG_MAX_CHARS := 8000
 func ask(prompt: String, system_prompt: String = CHAT_SYSTEM) -> String:
 	var key := _load_api_key()
 	if key.is_empty():
-		return "AI unavailable: copy secrets.example.cfg to secrets.cfg and add your Groq key"
+		return "AI response unavailable. AI reporting is not configured; Fortify's other tools are still available. Developers can configure GROQ_API_KEY or the groq.api_key setting in secrets.cfg."
 
 	# 1. Create a dynamic HTTPRequest node per request to prevent cross-talk/corrupted calls
 	var http_request = HTTPRequest.new()
@@ -67,7 +69,7 @@ func ask(prompt: String, system_prompt: String = CHAT_SYSTEM) -> String:
 	var err := http_request.request(API_URL, headers, HTTPClient.METHOD_POST, JSON.stringify(body))
 	if err != OK:
 		http_request.queue_free() # Clean up node
-		return "Request failed to start: %s" % error_string(err)
+		return "AI request could not start. Try again.\nTechnical detail: %s (code %d)" % [error_string(err), err]
  
 	var response: Array = await http_request.request_completed
 	
@@ -79,24 +81,43 @@ func ask(prompt: String, system_prompt: String = CHAT_SYSTEM) -> String:
 	var raw: PackedByteArray = response[3]
 
 	if result != HTTPRequest.RESULT_SUCCESS:
-		return "Network error (code %d)" % result
+		return "Fortify could not reach the AI service. Check your internet connection and try again.\nTechnical detail: request result %d" % result
 		
-	# Catching the exact 404 response debug text from Groq
 	if code != 200:
-		var err_body = raw.get_string_from_utf8()
-		return "Groq returned HTTP %d: %s" % [code, err_body]
+		match code:
+			401, 403:
+				return "The AI service rejected its credentials. Check the AI configuration.\nTechnical detail: HTTP %d" % code
+			429:
+				return "The AI service is busy or has reached its request limit. Wait a little and try again.\nTechnical detail: HTTP 429"
+			500, 502, 503, 504:
+				return "The AI service is temporarily unavailable. Try again later.\nTechnical detail: HTTP %d" % code
+			_:
+				return "The AI service could not complete the request. Try again later.\nTechnical detail: HTTP %d" % code
 
 	var data = JSON.parse_string(raw.get_string_from_utf8())
-	if not (data is Dictionary) or not data.has("choices"):
-		return "Unexpected response from Groq"
+	if not (data is Dictionary):
+		return "The AI service returned a response Fortify could not read. Try again later."
+	if not data.has("choices"):
+		return "The AI service returned a response Fortify could not read. Try again later."
+	var choices = data["choices"]
+	if not (choices is Array) or choices.is_empty():
+		return "The AI service returned a response Fortify could not read. Try again later."
+	var choice = choices[0]
+	if not (choice is Dictionary):
+		return "The AI service returned a response Fortify could not read. Try again later."
+	if not (choice.get("message", {}) is Dictionary):
+		return "The AI service returned a response Fortify could not read. Try again later."
+	var message: Dictionary = choice["message"]
+	if not message.has("content"):
+		return "The AI service returned a response Fortify could not read. Try again later."
 
-	return str(data["choices"][0]["message"]["content"]).strip_edges()
+	return str(message["content"]).strip_edges()
 
 # Sends the scan results to ai to generate the report
 func generateReport(log_text: String) -> String:
 	
 	if log_text.strip_edges().is_empty():
-		return "The scan log is empty. Run a scan first."
+		return "No network or port scan results are available to summarize. Run one of those scans first."
 	# check if the scan results text file goes over the maximum characters for log,
 	# if so get the newest ones and truncate the rest
 	if log_text.length() > MAX_LOG_CHARS:
@@ -110,11 +131,11 @@ func generateVirusReport() -> String:
 	var path := "user://Logs/VirusResults/%04d-%02d-%02d.txt" % [date.year, date.month, date.day]
 
 	if not FileAccess.file_exists(path):
-		return "No virus scan log found for today. Run a scan first."
+		return "No virus scan results are available for today. Run a file scan first."
 
 	var log_text := _condense_virus_log(FileAccess.get_file_as_string(path))
 	if log_text.strip_edges().is_empty():
-		return "Today's virus scan log is empty."
+		return "Today's virus scan results are empty. Run a file scan first."
 
 	if log_text.length() > VIRUS_LOG_MAX_CHARS:
 		log_text = "[older entries omitted]\n" + log_text.substr(log_text.length() - VIRUS_LOG_MAX_CHARS)
@@ -122,8 +143,7 @@ func generateVirusReport() -> String:
 	return await ask(log_text, VIRUS_REPORT_SYSTEM)
 
 
-# Replaces the many "virus false" lines with a count, so a big directory scan
-# can't push the important lines out of the size limit.
+# Replaces repetitive no-match entries with counts so large scans keep flagged results in the report.
 func _condense_virus_log(raw: String) -> String:
 	var kept: PackedStringArray = []
 	var clean_count := 0
@@ -132,12 +152,21 @@ func _condense_virus_log(raw: String) -> String:
 		var t := line.strip_edges()
 		if t.is_empty() or t.begins_with("Created on:"):
 			continue
+		var timestamp_end := t.find("] ")
+		if t.begins_with("[") and timestamp_end >= 0:
+			t = t.substr(timestamp_end + 2)
+		if t.begins_with("Files with no known threat signature match:"):
+			clean_count += int(t.substr("Files with no known threat signature match:".length()).strip_edges())
+			continue
 		if t.begins_with("virus false"):
+			# Keep existing logs readable while projects transition to the new wording.
 			clean_count += 1
-		else:
-			kept.append(t)
+			continue
+		if t.begins_with("NO KNOWN MATCH OR HEURISTIC FLAGS") or t.begins_with("No heuristic warnings:") or t.begins_with("No indicators found:"):
+			continue
+		kept.append(t)
 
-	kept.insert(0, "Files with no database match: %d (not listed individually)" % clean_count)
+	kept.insert(0, "Files with no known threat signature match: %d (individual clean results omitted)" % clean_count)
 	return "\n".join(kept)
 
 

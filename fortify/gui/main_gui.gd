@@ -16,10 +16,12 @@ func printToTerminal(input: String) -> void:
 	if popup_terminal != null:
 		print("printing to terminal: " + input)
 		popup_terminal.text += input
+		popup_terminal.scroll_vertical = popup_terminal.get_line_count()
 
 	#print to main terminal regardless if you find the popup terminal or not
-	label.text += "\n"
 	label.text += input
+	label.scroll_vertical = label.get_line_count()
+	
 	
 func find_popup_terminal(node: Node) -> TextEdit:
 	if node.name == "popupTerminal" and node is TextEdit:

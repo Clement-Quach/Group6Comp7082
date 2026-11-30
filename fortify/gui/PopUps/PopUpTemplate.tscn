@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://cv4mcbciqecw0"]
 
 [ext_resource type="Theme" uid="uid://niwv3juw0yu4" path="res://gui/Styleboxes/main_theme.tres" id="1_wmn42"]
-[ext_resource type="PackedScene" uid="uid://3iijl8c65xoe" path="res://gui/PopUps/Components/BackButton.tscn" id="2_wmn42"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hyp1n"]
 
@@ -65,6 +64,3 @@ placeholder_text = "Text display box
 "
 editable = false
 wrap_mode = 1
-
-[node name="BackButton" parent="Panel" unique_id=415341737 instance=ExtResource("2_wmn42")]
-layout_mode = 1

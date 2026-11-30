@@ -25,6 +25,7 @@
 [ext_resource type="Texture2D" uid="uid://dii35vjyvec1a" path="res://assets/icons/file-backup.svg" id="17_nslix"]
 [ext_resource type="Texture2D" uid="uid://cgmn4ra41q72k" path="res://assets/icons/trending_up_24dp_WHITE_FILL0_wght400_GRAD0_opsz24.svg" id="19_8xv2o"]
 [ext_resource type="Texture2D" uid="uid://dtxbmaxs8hfl0" path="res://assets/icons/file-integrity.svg" id="21_cu83w"]
+[ext_resource type="Texture2D" uid="uid://cgxurxotp7piy" path="res://assets/icons/logo_icon.png" id="26_wtji5"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_or3jx"]
 bg_color = Color(0.5561062, 0.61429524, 0.6238795, 1)
@@ -52,9 +53,9 @@ theme_override_styles/panel = ExtResource("3_cu83w")
 [node name="Scan File" type="Button" parent="." unique_id=1574892675]
 layout_mode = 0
 offset_left = 150.0
-offset_top = 90.0
+offset_top = 100.0
 offset_right = 450.0
-offset_bottom = 240.0
+offset_bottom = 250.0
 size_flags_vertical = 4
 tooltip_text = "Choose a file and scan it for a virus"
 theme_override_styles/normal = ExtResource("2_gdwhq")
@@ -65,9 +66,9 @@ script = ExtResource("4_lof7a")
 [node name="PanelContainer" type="PanelContainer" parent="." unique_id=878357298]
 layout_mode = 0
 offset_left = 150.0
-offset_top = 250.0
+offset_top = 260.0
 offset_right = 450.0
-offset_bottom = 400.0
+offset_bottom = 410.0
 theme_override_styles/panel = ExtResource("14_tmc8b")
 
 [node name="MiniUsageWidget" type="PanelContainer" parent="PanelContainer" unique_id=1867039830]
@@ -78,9 +79,9 @@ metadata/_custom_type_script = "uid://cxw6k6nns81j2"
 [node name="BtnAskAi" type="Button" parent="." unique_id=2059441810]
 layout_mode = 0
 offset_left = 150.0
-offset_top = 410.0
+offset_top = 420.0
 offset_right = 450.0
-offset_bottom = 535.0
+offset_bottom = 545.0
 tooltip_text = "Click to send your message to our AI"
 theme_override_styles/normal = ExtResource("2_gdwhq")
 theme_override_styles/hover = ExtResource("3_26am0")
@@ -98,9 +99,9 @@ placeholder_text = "Ask the AI..."
 [node name="BtnGenReport" type="Button" parent="." unique_id=1276280019]
 layout_mode = 0
 offset_left = 150.0
-offset_top = 640.0
+offset_top = 650.0
 offset_right = 450.0
-offset_bottom = 704.0
+offset_bottom = 714.0
 theme_override_styles/normal = ExtResource("2_gdwhq")
 theme_override_styles/hover = ExtResource("3_26am0")
 text = "Generate AI Report"
@@ -109,9 +110,10 @@ script = ExtResource("12_gdwhq")
 [node name="output" type="TextEdit" parent="." unique_id=1851361813]
 layout_mode = 0
 offset_left = 525.0
-offset_top = 50.0
+offset_top = 90.0
 offset_right = 1175.0
-offset_bottom = 750.0
+offset_bottom = 690.0
+placeholder_text = "Scan results and file action status will appear here."
 editable = false
 wrap_mode = 1
 scroll_smooth = true
@@ -132,7 +134,7 @@ layout_mode = 2
 theme_override_constants/separation = 10
 
 [node name="Spacer2" type="Control" parent="Sidebar/VBoxContainer" unique_id=536911162]
-custom_minimum_size = Vector2(0, 50)
+custom_minimum_size = Vector2(0, 90)
 layout_mode = 2
 
 [node name="CenterContainer4" type="CenterContainer" parent="Sidebar/VBoxContainer" unique_id=1011470309]
@@ -235,8 +237,30 @@ script = ExtResource("5_mkyfa")
 [node name="HeaderPanel" type="Panel" parent="." unique_id=1201488952]
 layout_mode = 0
 offset_right = 1200.0
-offset_bottom = 40.0
+offset_bottom = 80.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_dnsif")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="HeaderPanel" unique_id=1135289437]
+layout_mode = 0
+offset_right = 85.0
+offset_bottom = 80.0
+
+[node name="CenterContainer4" type="CenterContainer" parent="HeaderPanel/HBoxContainer" unique_id=153933980]
+layout_mode = 2
+
+[node name="Logo" type="Button" parent="HeaderPanel/HBoxContainer/CenterContainer4" unique_id=222049742]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+tooltip_text = "Return to main screen"
+icon = ExtResource("26_wtji5")
+icon_alignment = 1
+expand_icon = true
+script = ExtResource("9_0gahw")
+
+[node name="Label" type="Label" parent="HeaderPanel/HBoxContainer" unique_id=440289180]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Fortify: Security Central"
 
 [connection signal="pressed" from="BtnAskAi" to="BtnAskAi" method="_on_pressed"]
 [connection signal="pressed" from="BtnGenReport" to="BtnGenReport" method="_on_pressed"]

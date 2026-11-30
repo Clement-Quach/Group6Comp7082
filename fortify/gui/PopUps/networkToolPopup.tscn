@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://dgcs1ilf0jl1e" path="res://gui/btn_scan_port.gd" id="1_02rxf"]
 [ext_resource type="Script" uid="uid://cat24grm1s738" path="res://gui/btn_scan_network.gd" id="1_2xfok"]
 [ext_resource type="Theme" uid="uid://niwv3juw0yu4" path="res://gui/Styleboxes/main_theme.tres" id="1_fxiwu"]
-[ext_resource type="PackedScene" uid="uid://3iijl8c65xoe" path="res://gui/PopUps/Components/BackButton.tscn" id="4_fxiwu"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hyp1n"]
 
@@ -37,20 +36,20 @@ vertical_alignment = 1
 layout_mode = 0
 offset_left = 75.0
 offset_top = 214.0
-offset_right = 213.0
-offset_bottom = 285.0
-tooltip_text = "See what can come and go from your computer"
-text = "Scan Ports"
+offset_right = 225.0
+offset_bottom = 294.0
+tooltip_text = "Show TCP services waiting for connections and UDP ports in use on this computer. This does not test internet exposure."
+text = "Listening Ports"
 script = ExtResource("1_02rxf")
 
 [node name="Button" type="Button" parent="Panel" unique_id=1225506140]
 layout_mode = 0
 offset_left = 75.0
 offset_top = 119.0
-offset_right = 213.0
-offset_bottom = 190.0
-tooltip_text = "Check who is on your wifi"
-text = "Scan Network"
+offset_right = 225.0
+offset_bottom = 199.0
+tooltip_text = "Show devices currently listed in this computer's local network neighbor table. It may not include every device."
+text = "Local Devices"
 script = ExtResource("1_2xfok")
 
 [node name="popupTerminal" type="TextEdit" parent="Panel" unique_id=193258238]
@@ -59,12 +58,9 @@ offset_left = 380.0
 offset_top = 100.0
 offset_right = 980.0
 offset_bottom = 500.0
-placeholder_text = "Text display box"
+placeholder_text = "Network results and technical details appear here."
 editable = false
 wrap_mode = 1
-
-[node name="BackButton" parent="." unique_id=415341737 instance=ExtResource("4_fxiwu")]
-layout_mode = 1
 
 [connection signal="pressed" from="Panel/BtnScanPort" to="Panel/BtnScanPort" method="_on_pressed"]
 [connection signal="pressed" from="Panel/Button" to="Panel/Button" method="_on_pressed"]

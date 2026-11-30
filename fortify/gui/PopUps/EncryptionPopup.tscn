@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://cixfacpnr22vu" path="res://gui/PopUps/btn_decrypt.gd" id="1_jxgob"]
 [ext_resource type="Script" uid="uid://db5n8cd2k7f8s" path="res://gui/Btn_encrypt.gd" id="1_npa6s"]
 [ext_resource type="Theme" uid="uid://niwv3juw0yu4" path="res://gui/Styleboxes/main_theme.tres" id="1_ohgju"]
-[ext_resource type="PackedScene" uid="uid://3iijl8c65xoe" path="res://gui/PopUps/Components/BackButton.tscn" id="2_ohgju"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hyp1n"]
 
@@ -23,9 +22,6 @@ offset_right = 1120.0
 offset_bottom = 800.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_hyp1n")
 
-[node name="BackButton" parent="Panel" unique_id=415341737 instance=ExtResource("2_ohgju")]
-layout_mode = 1
-
 [node name="title" type="Label" parent="Panel" unique_id=1843268669]
 layout_mode = 0
 offset_left = 352.0
@@ -40,8 +36,8 @@ vertical_alignment = 1
 layout_mode = 0
 offset_left = 75.0
 offset_top = 214.0
-offset_right = 213.0
-offset_bottom = 285.0
+offset_right = 225.0
+offset_bottom = 294.0
 tooltip_text = "Unlock a file with the password"
 text = "Decrypt"
 script = ExtResource("1_jxgob")
@@ -50,8 +46,8 @@ script = ExtResource("1_jxgob")
 layout_mode = 0
 offset_left = 75.0
 offset_top = 119.0
-offset_right = 213.0
-offset_bottom = 190.0
+offset_right = 225.0
+offset_bottom = 199.0
 tooltip_text = "Lock a file with the password"
 text = "Encrypt"
 script = ExtResource("1_npa6s")
@@ -62,16 +58,16 @@ offset_left = 380.0
 offset_top = 100.0
 offset_right = 980.0
 offset_bottom = 500.0
-placeholder_text = "Text display box"
+placeholder_text = "File operation results and save locations appear here."
 editable = false
 wrap_mode = 1
 
 [node name="password" type="TextEdit" parent="Panel" unique_id=1279492235]
 layout_mode = 0
 offset_left = 76.0
-offset_top = 295.0
-offset_right = 368.0
-offset_bottom = 391.0
+offset_top = 307.0
+offset_right = 376.0
+offset_bottom = 407.0
 placeholder_text = "Enter Password"
 
 [node name="overwriteButton" type="CheckButton" parent="Panel" unique_id=284098408]

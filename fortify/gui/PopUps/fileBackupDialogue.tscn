@@ -4,7 +4,6 @@
 [ext_resource type="Script" uid="uid://bnt0f4tyr7rto" path="res://gui/btn_file_restore_backup.gd" id="1_ra0ir"]
 [ext_resource type="Script" uid="uid://n5kvphphro6v" path="res://gui/btn_file_backup.gd" id="2_2ubql"]
 [ext_resource type="Script" uid="uid://hiry3pb74nw0" path="res://gui/btn_file_unpack_backup.gd" id="2_4tttx"]
-[ext_resource type="PackedScene" uid="uid://3iijl8c65xoe" path="res://gui/PopUps/Components/BackButton.tscn" id="2_8737v"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ra0ir"]
 
@@ -23,9 +22,6 @@ layout_mode = 0
 offset_right = 1120.0
 offset_bottom = 800.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_ra0ir")
-
-[node name="BackButton" parent="Panel" unique_id=415341737 instance=ExtResource("2_8737v")]
-layout_mode = 1
 
 [node name="popupTerminal" type="TextEdit" parent="Panel" unique_id=1934180953]
 layout_mode = 0

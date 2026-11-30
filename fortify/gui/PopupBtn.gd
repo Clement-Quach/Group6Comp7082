@@ -1,6 +1,9 @@
 extends Button
 class_name PopupBtn
+
 @onready var tools: tool_main = get_node("/root/Main/ToolMain")
+@onready var sidebar:Control = get_node("/root/Main/Control/Sidebar")
+@onready var header:Control = get_node("/root/Main/Control/HeaderPanel")
 @export var popup_scene: PackedScene
 @export var onClickLog:String
 
@@ -27,7 +30,7 @@ func _on_pressed() -> void:
 		return
 	
 	get_tree().root.add_child(popup)
-	popup.position = Vector2(80,40)
+	popup.position = _get_boundry()
 
 func _clear_popup()->void:
 	pass
@@ -44,3 +47,9 @@ func _find_popup(node:Node)-> Node:
 
 	return null
 	
+func _get_boundry() -> Vector2:
+	if sidebar == null or header == null:
+		return Vector2(0,0)
+	var x = sidebar.size.x
+	var y = header.size.y
+	return Vector2(x,y)
