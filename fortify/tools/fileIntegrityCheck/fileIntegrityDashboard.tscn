@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dij2e7oct2wjy"]
 
 [ext_resource type="Script" uid="uid://n0vsryqt08ny" path="res://tools/fileIntegrityCheck/UI_connector.gd" id="1_nr1vn"]
-[ext_resource type="StyleBox" uid="uid://bb8wkbhuqd1em" path="res://gui/Styleboxes/main_panel_back.tres" id="2_xvjeb"]
+[ext_resource type="StyleBox" uid="uid://bb8wkbhuqd1em" path="res://gui/styleboxes/screen/screen_panel_back.tres" id="2_xvjeb"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3erpg"]
 

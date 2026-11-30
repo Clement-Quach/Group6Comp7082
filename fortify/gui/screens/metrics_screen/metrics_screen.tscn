@@ -1,0 +1,72 @@
+[gd_scene format=3 uid="uid://blkmfmx6cn46t"]
+
+[ext_resource type="Theme" uid="uid://niwv3juw0yu4" path="res://gui/styleboxes/screen/screen_theme.tres" id="1_usnpw"]
+[ext_resource type="StyleBox" uid="uid://baqq7axgjy1m3" path="res://gui/styleboxes/screen/screen_backgroud.tres" id="2_sx8a0"]
+[ext_resource type="Script" uid="uid://bmnx55m1087re" path="res://gui/screens/screen_base.gd" id="2_xgp3o"]
+[ext_resource type="StyleBox" uid="uid://b7xu86lm7efoq" path="res://gui/styleboxes/screen/screen_panel_container.tres" id="3_sx8a0"]
+[ext_resource type="Script" uid="uid://c2ogya4vuhqy1" path="res://gui/parts/ui_panel_header.gd" id="4_hb60q"]
+[ext_resource type="Script" uid="uid://b2tw4w2w6gwl5" path="res://gui/screens/metrics_screen/usagePanel.gd" id="5_y7oyy"]
+[ext_resource type="Script" uid="uid://dtpnsr6djihkd" path="res://gui/screens/metrics_screen/anomalyPanel.gd" id="6_wlrg7"]
+
+[node name="ScreenBase2" type="PanelContainer" unique_id=2128346782]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_usnpw")
+theme_override_styles/panel = ExtResource("2_sx8a0")
+script = ExtResource("2_xgp3o")
+metadata/_custom_type_script = "uid://bmnx55m1087re"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=605791863]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PanelContainer2" type="PanelContainer" parent="VBoxContainer" unique_id=1348748194]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = ExtResource("3_sx8a0")
+
+[node name="UIPanelHeader" type="VBoxContainer" parent="VBoxContainer/PanelContainer2" unique_id=83528653]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+script = ExtResource("4_hb60q")
+title = "Resource Usage"
+title_font_size_override = 15
+header_separation_override = 12
+metadata/_custom_type_script = "uid://c2ogya4vuhqy1"
+
+[node name="UsagePanel" type="VBoxContainer" parent="VBoxContainer/PanelContainer2/UIPanelHeader" unique_id=1215541468]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 4
+script = ExtResource("5_y7oyy")
+
+[node name="UIPanel" type="PanelContainer" parent="VBoxContainer" unique_id=922207116]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = ExtResource("3_sx8a0")
+metadata/_custom_type_script = "uid://bpgpjutm11pum"
+
+[node name="UIPanelHeader" type="VBoxContainer" parent="VBoxContainer/UIPanel" unique_id=1431513453]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+script = ExtResource("4_hb60q")
+title = "Anomaly Monitor"
+title_font_size_override = 15
+header_separation_override = 12
+metadata/_custom_type_script = "uid://c2ogya4vuhqy1"
+
+[node name="AnomalyPanel" type="VBoxContainer" parent="VBoxContainer/UIPanel/UIPanelHeader" unique_id=1757611553]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 4
+script = ExtResource("6_wlrg7")

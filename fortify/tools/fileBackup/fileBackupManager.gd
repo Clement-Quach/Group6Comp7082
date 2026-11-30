@@ -7,10 +7,6 @@ class_name fileBackupManager
 func _ready() -> void:
 	pass # Replace with function body.
 
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass
 func create_backup(path: String) -> Error:
 	if not FileAccess.file_exists(path):
 		_report_failure("Backup", path, ERR_FILE_NOT_FOUND, "The selected file could not be found.")

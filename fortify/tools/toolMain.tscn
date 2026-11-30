@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://d2h2y354qs60o" path="res://tools/virusCheck/virusCheck.gd" id="2_c82mj"]
 [ext_resource type="Script" uid="uid://d1g2x6yfuf8sr" path="res://tools/EncryptionTools/Encryptor.gd" id="2_qah4t"]
 [ext_resource type="Script" uid="uid://d06usqbvbmuno" path="res://tools/fileBackup/fileBackupManager.gd" id="3_hqv7t"]
-[ext_resource type="Script" uid="uid://ctd17gytkoyov" path="res://tools/networkScan/network_scanner.gd" id="5_0mei1"]
+[ext_resource type="Script" uid="uid://choihxf6wa820" path="res://tools/networkScan/network_scanner.gd" id="5_0mei1"]
 [ext_resource type="Script" uid="uid://dkrtq507vaog3" path="res://tools/FileDialogManager/FileDialogManager.gd" id="6_4mdkh"]
 [ext_resource type="Script" uid="uid://csea6uswhiiah" path="res://tools/aiSummary/ai_manager.gd" id="7_u3wjh"]
 [ext_resource type="Script" uid="uid://0yk2ajyddco6" path="res://tools/virusDB/virusDB.gd" id="8_0mei1"]

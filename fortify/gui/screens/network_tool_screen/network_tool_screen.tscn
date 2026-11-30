@@ -1,0 +1,56 @@
+[gd_scene format=3 uid="uid://bel3xit7rnipp"]
+
+[ext_resource type="Theme" uid="uid://niwv3juw0yu4" path="res://gui/styleboxes/screen/screen_theme.tres" id="1_5recj"]
+[ext_resource type="Script" uid="uid://b8ijw6x3sb10k" path="res://gui/parts/btn_single_function.gd" id="3_d1tpa"]
+[ext_resource type="Script" uid="uid://bmnx55m1087re" path="res://gui/screens/screen_base.gd" id="3_ti327"]
+[ext_resource type="Script" uid="uid://jk6sw25k21se" path="res://gui/parts/ui_terminal.gd" id="4_akqj6"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_akqj6"]
+
+[node name="ScreenBase" type="PanelContainer" unique_id=2128346782]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_5recj")
+script = ExtResource("3_ti327")
+metadata/_custom_type_script = "uid://bmnx55m1087re"
+
+[node name="Panel" type="Panel" parent="." unique_id=943259884]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_akqj6")
+
+[node name="ScanNetwork" type="Button" parent="Panel" unique_id=1587916121]
+layout_mode = 0
+offset_left = 75.0
+offset_top = 119.0
+offset_right = 225.0
+offset_bottom = 199.0
+text = "Local Devices"
+script = ExtResource("3_d1tpa")
+method_name = &"networkScan"
+metadata/_custom_type_script = "uid://b8ijw6x3sb10k"
+
+[node name="ListPort" type="Button" parent="Panel" unique_id=2030760667]
+layout_mode = 0
+offset_left = 75.0
+offset_top = 214.0
+offset_right = 225.0
+offset_bottom = 294.0
+text = "Listening Ports"
+script = ExtResource("3_d1tpa")
+method_name = &"portScan"
+metadata/_custom_type_script = "uid://b8ijw6x3sb10k"
+
+[node name="UITerminal" type="TextEdit" parent="Panel" unique_id=735922852]
+layout_mode = 0
+offset_left = 380.0
+offset_top = 100.0
+offset_right = 980.0
+offset_bottom = 500.0
+placeholder_text = "Network results and technical details appear here."
+editable = false
+wrap_mode = 1
+script = ExtResource("4_akqj6")
+metadata/_custom_type_script = "uid://jk6sw25k21se"

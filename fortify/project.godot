@@ -18,6 +18,8 @@ config/icon="res://icon.svg"
 [autoload]
 
 GlobalLogger="*uid://cc03irdg6ikxi"
+ToolMain="*uid://885odmgwpqk0"
+Navigation="*uid://dsot7xjdcy34b"
 
 [display]
 

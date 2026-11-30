@@ -1,23 +1,23 @@
 extends Node
 class_name tool_main
 
-@onready var gui = $"../Control"
-@onready var fileDialogManager:FileDialogManager =$FileDialogManager
+signal terminal_printed(text: String)
 
-@export var aiManager:AIManager
-@export var encryptor:Encryptor
-@export var fileBackup:fileBackupManager
-@export var networkScanner:NetworkScanner
-@export var metricsTool:PerformanceMetrics
-@export var virusCheck:virusCheckTool
-@export var virusDatabase:virusDB
-@export var virusQuarantine:virusQuarantineTool
+@onready var fileDialogManager: FileDialogManager = $FileDialogManager
+
+@export var aiManager: AIManager
+@export var encryptor: Encryptor
+@export var fileBackup: fileBackupManager
+@export var networkScanner: NetworkScanner
+@export var metricsTool: PerformanceMetrics
+@export var virusCheck: virusCheckTool
+@export var virusDatabase: virusDB
+@export var virusQuarantine: virusQuarantineTool
 
 
 
-
-func printToTerminal(string: String) ->void:
-	gui.printToTerminal(string)
+func printToTerminal(text: String) -> void:
+	terminal_printed.emit(text)
 
 
 #VIRUS CHECK SECTION START ============================

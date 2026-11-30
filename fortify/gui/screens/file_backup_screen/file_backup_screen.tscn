@@ -1,0 +1,65 @@
+[gd_scene format=3 uid="uid://cot3m7nrqpx5r"]
+
+[ext_resource type="Theme" uid="uid://niwv3juw0yu4" path="res://gui/styleboxes/screen/screen_theme.tres" id="1_fpgnl"]
+[ext_resource type="Script" uid="uid://bmnx55m1087re" path="res://gui/screens/screen_base.gd" id="2_1lf4d"]
+[ext_resource type="Script" uid="uid://b8ijw6x3sb10k" path="res://gui/parts/btn_single_function.gd" id="3_hkm8u"]
+[ext_resource type="Script" uid="uid://jk6sw25k21se" path="res://gui/parts/ui_terminal.gd" id="4_mp4mp"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rv4ek"]
+
+[node name="ScreenBase" type="PanelContainer" unique_id=2128346782]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_fpgnl")
+script = ExtResource("2_1lf4d")
+metadata/_custom_type_script = "uid://bmnx55m1087re"
+
+[node name="Panel" type="Panel" parent="." unique_id=1233868638]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_rv4ek")
+
+[node name="BackupFile" type="Button" parent="Panel" unique_id=300552214]
+layout_mode = 0
+offset_left = 75.0
+offset_top = 119.0
+offset_right = 213.0
+offset_bottom = 190.0
+text = "Backup File"
+script = ExtResource("3_hkm8u")
+method_name = &"compressFile"
+metadata/_custom_type_script = "uid://b8ijw6x3sb10k"
+
+[node name="RestoreFile" type="Button" parent="Panel" unique_id=1880594931]
+layout_mode = 0
+offset_left = 75.0
+offset_top = 214.0
+offset_right = 213.0
+offset_bottom = 285.0
+text = "Restore File"
+script = ExtResource("3_hkm8u")
+method_name = &"decompressFile"
+metadata/_custom_type_script = "uid://b8ijw6x3sb10k"
+
+[node name="UnpackBackup" type="Button" parent="Panel" unique_id=2142958449]
+layout_mode = 0
+offset_left = 76.0
+offset_top = 303.0
+offset_right = 214.0
+offset_bottom = 374.0
+text = "Unpack Backup"
+script = ExtResource("3_hkm8u")
+method_name = &"unpackFile"
+metadata/_custom_type_script = "uid://b8ijw6x3sb10k"
+
+[node name="UITerminal" type="TextEdit" parent="Panel" unique_id=866638859]
+layout_mode = 0
+offset_left = 380.0
+offset_top = 100.0
+offset_right = 980.0
+offset_bottom = 500.0
+editable = false
+wrap_mode = 1
+script = ExtResource("4_mp4mp")
+metadata/_custom_type_script = "uid://jk6sw25k21se"

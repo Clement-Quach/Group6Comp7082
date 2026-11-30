@@ -1,0 +1,248 @@
+[gd_scene format=3 uid="uid://dq1a14dj1csci"]
+
+[ext_resource type="Texture2D" uid="uid://cgxurxotp7piy" path="res://assets/icons/logo_icon.png" id="2_53att"]
+[ext_resource type="Script" uid="uid://cmve2sjnl4li6" path="res://gui/main/main_gui.gd" id="2_14805"]
+[ext_resource type="Theme" uid="uid://dc5iin6gu8qwq" path="res://gui/styleboxes/sidebar.tres" id="2_s1obo"]
+[ext_resource type="Script" uid="uid://20codputj3h1" path="res://gui/main/header.gd" id="3_ghx0n"]
+[ext_resource type="Script" uid="uid://woidgiwsfk84" path="res://gui/main/sidebar.gd" id="4_7a4e1"]
+[ext_resource type="Texture2D" uid="uid://bnwn0mve4eb2" path="res://assets/icons/home.svg" id="5_ghx0n"]
+[ext_resource type="Script" uid="uid://dwudm0cqt0yil" path="res://gui/main/sidebar_header.gd" id="5_s1obo"]
+[ext_resource type="Script" uid="uid://dvefig0be8e40" path="res://gui/main/sidebar_item.gd" id="7_14805"]
+[ext_resource type="Texture2D" uid="uid://blj2r4rmu22qm" path="res://assets/icons/scan-file.svg" id="9_s1obo"]
+[ext_resource type="Texture2D" uid="uid://clxx25rgx4ykq" path="res://assets/icons/network.svg" id="10_od1vc"]
+[ext_resource type="Texture2D" uid="uid://o8d16watp6hs" path="res://assets/icons/metric.svg" id="12_od1vc"]
+[ext_resource type="Texture2D" uid="uid://dtr2gdwkh87gb" path="res://assets/icons/encryption.svg" id="12_qrjbd"]
+[ext_resource type="Texture2D" uid="uid://dii35vjyvec1a" path="res://assets/icons/file-backup.svg" id="13_qi6qq"]
+[ext_resource type="Texture2D" uid="uid://dtxbmaxs8hfl0" path="res://assets/icons/file-integrity.svg" id="14_iefiy"]
+[ext_resource type="Script" uid="uid://jk6sw25k21se" path="res://gui/parts/ui_terminal.gd" id="14_s1obo"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cnxix"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8htuv"]
+bg_color = Color(0.07058824, 0.07058824, 0.07058824, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0a0q1"]
+bg_color = Color(0.07058824, 0.07058824, 0.07058824, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ndkrf"]
+bg_color = Color(0.07058824, 0.07058824, 0.07058824, 1)
+border_width_right = 1
+border_blend = true
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_s1obo"]
+bg_color = Color(0.16862746, 0.19607843, 0.25882354, 1)
+
+[node name="MainGui" type="Control" unique_id=44630022 node_paths=PackedStringArray("content_container", "shared_terminal", "fallback_terminal_parent")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_14805")
+content_container = NodePath("PanelContainer/HBoxContainer/VBoxContainer/HBoxContainer/ContentContainer")
+shared_terminal = NodePath("UITerminal")
+fallback_terminal_parent = NodePath(".")
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=553428273]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cnxix")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer" unique_id=1778374499]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Spacer" type="Control" parent="PanelContainer/HBoxContainer" unique_id=991592366]
+custom_maximum_size = Vector2(80, -1)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer/HBoxContainer" unique_id=1328247582]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Header" type="PanelContainer" parent="PanelContainer/HBoxContainer/VBoxContainer" unique_id=1707771152 node_paths=PackedStringArray("title_label")]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_8htuv")
+script = ExtResource("3_ghx0n")
+title_label = NodePath("HBoxContainer/MarginContainer/TitleLabel")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/HBoxContainer/VBoxContainer/Header" unique_id=1135289437]
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="MarginContainer" type="MarginContainer" parent="PanelContainer/HBoxContainer/VBoxContainer/Header/HBoxContainer" unique_id=1120020080]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+
+[node name="TitleLabel" type="Label" parent="PanelContainer/HBoxContainer/VBoxContainer/Header/HBoxContainer/MarginContainer" unique_id=440289180]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Dashboard"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/HBoxContainer/VBoxContainer" unique_id=418595370]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 0
+
+[node name="ContentContainer" type="PanelContainer" parent="PanelContainer/HBoxContainer/VBoxContainer/HBoxContainer" unique_id=1833666382]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_0a0q1")
+
+[node name="Sidebar" type="PanelContainer" parent="PanelContainer" unique_id=1744004868 node_paths=PackedStringArray("items_container")]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+theme = ExtResource("2_s1obo")
+theme_override_styles/panel = SubResource("StyleBoxFlat_ndkrf")
+script = ExtResource("4_7a4e1")
+items_container = NodePath("ItemsContainer")
+
+[node name="ItemsContainer" type="VBoxContainer" parent="PanelContainer/Sidebar" unique_id=2141939166]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="SidebarItem" type="Button" parent="PanelContainer/Sidebar/ItemsContainer" unique_id=1293964396]
+custom_minimum_size = Vector2(80, 80)
+custom_maximum_size = Vector2(-1, 80)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_override_styles/normal = SubResource("StyleBoxFlat_s1obo")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_s1obo")
+theme_override_styles/hover = SubResource("StyleBoxFlat_s1obo")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_s1obo")
+theme_override_styles/focus = SubResource("StyleBoxFlat_s1obo")
+expand_icon = true
+script = ExtResource("5_s1obo")
+item_title = "Fortify"
+item_icon = ExtResource("2_53att")
+title_font_size = 35
+metadata/_custom_type_script = "uid://dvefig0be8e40"
+
+[node name="Home" type="Button" parent="PanelContainer/Sidebar/ItemsContainer" unique_id=1607333046]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+toggle_mode = true
+alignment = 0
+icon_alignment = 1
+script = ExtResource("7_14805")
+route_id = "dashboard"
+item_title = "Dashboard"
+item_icon = ExtResource("5_ghx0n")
+item_font_size = null
+metadata/_custom_type_script = "uid://dvefig0be8e40"
+
+[node name="VirusScan" type="Button" parent="PanelContainer/Sidebar/ItemsContainer" unique_id=748335233]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+toggle_mode = true
+alignment = 0
+icon_alignment = 1
+script = ExtResource("7_14805")
+route_id = "virus_check"
+item_title = "Virus Scan"
+item_icon = ExtResource("9_s1obo")
+item_font_size = null
+metadata/_custom_type_script = "uid://dvefig0be8e40"
+
+[node name="NetworkTools" type="Button" parent="PanelContainer/Sidebar/ItemsContainer" unique_id=1891824216]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+toggle_mode = true
+alignment = 0
+icon_alignment = 1
+script = ExtResource("7_14805")
+route_id = "network_tool"
+item_title = "Network Tools"
+item_icon = ExtResource("10_od1vc")
+item_font_size = null
+metadata/_custom_type_script = "uid://dvefig0be8e40"
+
+[node name="Metrics" type="Button" parent="PanelContainer/Sidebar/ItemsContainer" unique_id=1527440384]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+toggle_mode = true
+alignment = 0
+icon_alignment = 1
+script = ExtResource("7_14805")
+route_id = "metrics"
+item_title = "Metrics"
+item_icon = ExtResource("12_od1vc")
+item_font_size = null
+metadata/_custom_type_script = "uid://dvefig0be8e40"
+
+[node name="Encryption" type="Button" parent="PanelContainer/Sidebar/ItemsContainer" unique_id=1354389565]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+toggle_mode = true
+alignment = 0
+icon_alignment = 1
+script = ExtResource("7_14805")
+route_id = "encryption"
+item_title = "Encryption"
+item_icon = ExtResource("12_qrjbd")
+item_font_size = null
+metadata/_custom_type_script = "uid://dvefig0be8e40"
+
+[node name="FileBackup" type="Button" parent="PanelContainer/Sidebar/ItemsContainer" unique_id=1437011633]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+toggle_mode = true
+alignment = 0
+icon_alignment = 1
+script = ExtResource("7_14805")
+route_id = "file_backup"
+item_title = "Backup"
+item_icon = ExtResource("13_qi6qq")
+item_font_size = null
+metadata/_custom_type_script = "uid://dvefig0be8e40"
+
+[node name="FileIntegrity" type="Button" parent="PanelContainer/Sidebar/ItemsContainer" unique_id=1410748074]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+toggle_mode = true
+alignment = 0
+icon_alignment = 1
+script = ExtResource("7_14805")
+route_id = "file_integrity"
+item_icon = ExtResource("14_iefiy")
+item_font_size = null
+metadata/_custom_type_script = "uid://dvefig0be8e40"
+
+[node name="UITerminal" type="TextEdit" parent="." unique_id=1621494879]
+layout_mode = 0
+offset_left = 531.0
+offset_top = 2.0
+offset_right = 1200.0
+offset_bottom = 800.0
+size_flags_horizontal = 3
+placeholder_text = "Scan results and file action status will appear here."
+editable = false
+wrap_mode = 1
+scroll_smooth = true
+script = ExtResource("14_s1obo")
+persistent = true
+metadata/_custom_type_script = "uid://jk6sw25k21se"
