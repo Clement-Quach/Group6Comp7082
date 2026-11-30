@@ -20,7 +20,7 @@ func test_empty_report_input_returns_without_calling_ai() -> void:
 
 	var result: String = await ai.generateReport("  \n ")
 
-	assert_eq(result, "The scan log is empty. Run a scan first.")
+	assert_eq(result, "No network or port scan results are available to summarize. Run one of those scans first.")
 	assert_eq(ai.calls, 0)
 	ai.free()
 

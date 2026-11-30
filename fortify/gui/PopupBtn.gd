@@ -6,6 +6,7 @@ class_name PopupBtn
 @onready var header:Control = get_node("/root/Main/Control/HeaderPanel")
 @export var popup_scene: PackedScene
 @export var onClickLog:String
+@export var title:String
 
 func _ready() -> void:
 	pressed.connect(_on_pressed)

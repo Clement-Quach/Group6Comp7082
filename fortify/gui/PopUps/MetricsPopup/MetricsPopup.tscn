@@ -5,13 +5,14 @@
 [ext_resource type="Script" uid="uid://dtpnsr6djihkd" path="res://gui/PopUps/MetricsPopup/anomalyPanel.gd" id="2_nixlw"]
 [ext_resource type="StyleBox" uid="uid://b7xu86lm7efoq" path="res://gui/Styleboxes/main_panel_container.tres" id="2_ydi0o"]
 [ext_resource type="Script" uid="uid://b2tw4w2w6gwl5" path="res://gui/PopUps/MetricsPopup/usagePanel.gd" id="3_ydi0o"]
+[ext_resource type="StyleBox" uid="uid://mdr3ua03ll0d" path="res://gui/Styleboxes/header_back.tres" id="6_7hv47"]
 
 [node name="PopUp" type="Control" unique_id=1695006277]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_bottom = -40.0
+offset_bottom = -80.0
 grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("1_md1cb")
@@ -49,3 +50,15 @@ theme_override_styles/panel = ExtResource("2_ydi0o")
 layout_mode = 2
 script = ExtResource("2_nixlw")
 metadata/_custom_type_script = "uid://dtpnsr6djihkd"
+
+[node name="title" type="Label" parent="." unique_id=292955967]
+layout_mode = 0
+offset_left = 24.0
+offset_top = -81.0
+offset_right = 424.0
+offset_bottom = -1.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = ExtResource("6_7hv47")
+text = "System Resources"
+vertical_alignment = 1

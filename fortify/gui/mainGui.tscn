@@ -25,12 +25,11 @@
 [ext_resource type="Texture2D" uid="uid://dii35vjyvec1a" path="res://assets/icons/file-backup.svg" id="17_nslix"]
 [ext_resource type="Texture2D" uid="uid://cgmn4ra41q72k" path="res://assets/icons/trending_up_24dp_WHITE_FILL0_wght400_GRAD0_opsz24.svg" id="19_8xv2o"]
 [ext_resource type="Texture2D" uid="uid://dtxbmaxs8hfl0" path="res://assets/icons/file-integrity.svg" id="21_cu83w"]
+[ext_resource type="StyleBox" uid="uid://mdr3ua03ll0d" path="res://gui/Styleboxes/header_back.tres" id="26_kuamr"]
 [ext_resource type="Texture2D" uid="uid://cgxurxotp7piy" path="res://assets/icons/logo_icon.png" id="26_wtji5"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_or3jx"]
 bg_color = Color(0.5561062, 0.61429524, 0.6238795, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dnsif"]
 
 [node name="Control" type="Control" unique_id=44630022]
 layout_mode = 3
@@ -238,12 +237,13 @@ script = ExtResource("5_mkyfa")
 layout_mode = 0
 offset_right = 1200.0
 offset_bottom = 80.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_dnsif")
+theme_override_styles/panel = ExtResource("26_kuamr")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="HeaderPanel" unique_id=1135289437]
 layout_mode = 0
 offset_right = 85.0
 offset_bottom = 80.0
+theme_override_constants/separation = 24
 
 [node name="CenterContainer4" type="CenterContainer" parent="HeaderPanel/HBoxContainer" unique_id=153933980]
 layout_mode = 2
@@ -260,7 +260,7 @@ script = ExtResource("9_0gahw")
 [node name="Label" type="Label" parent="HeaderPanel/HBoxContainer" unique_id=440289180]
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
-text = "Fortify: Security Central"
+text = "Dashboard"
 
 [connection signal="pressed" from="BtnAskAi" to="BtnAskAi" method="_on_pressed"]
 [connection signal="pressed" from="BtnGenReport" to="BtnGenReport" method="_on_pressed"]

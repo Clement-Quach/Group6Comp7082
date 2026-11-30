@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://cv4mcbciqecw0"]
 
 [ext_resource type="Theme" uid="uid://niwv3juw0yu4" path="res://gui/Styleboxes/main_theme.tres" id="1_wmn42"]
+[ext_resource type="StyleBox" uid="uid://mdr3ua03ll0d" path="res://gui/Styleboxes/header_back.tres" id="2_wmn42"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hyp1n"]
 
@@ -19,16 +20,6 @@ layout_mode = 0
 offset_right = 1120.0
 offset_bottom = 800.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_hyp1n")
-
-[node name="title" type="Label" parent="Panel" unique_id=1843268669]
-layout_mode = 0
-offset_left = 352.0
-offset_top = 2.0
-offset_right = 683.0
-offset_bottom = 101.0
-text = "Title"
-horizontal_alignment = 1
-vertical_alignment = 1
 
 [node name="Button3" type="Button" parent="Panel" unique_id=1962286240]
 layout_mode = 0
@@ -64,3 +55,15 @@ placeholder_text = "Text display box
 "
 editable = false
 wrap_mode = 1
+
+[node name="title" type="Label" parent="Panel" unique_id=747589260]
+layout_mode = 0
+offset_left = 24.0
+offset_top = -81.0
+offset_right = 424.0
+offset_bottom = -1.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = ExtResource("2_wmn42")
+text = "Template"
+vertical_alignment = 1

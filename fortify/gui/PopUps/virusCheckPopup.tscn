@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://xpjaahj1ew7t" path="res://gui/tmp_btn_add_virus.gd" id="2_jwgqa"]
 [ext_resource type="Script" uid="uid://dehkrq35jb6l0" path="res://gui/PopUps/ai_virus_check.gd" id="3_ei3ix"]
 [ext_resource type="Script" uid="uid://bvhxxra2n14nj" path="res://gui/unlock_file.gd" id="3_haaw6"]
+[ext_resource type="StyleBox" uid="uid://mdr3ua03ll0d" path="res://gui/Styleboxes/header_back.tres" id="4_ei3ix"]
 [ext_resource type="Script" uid="uid://bnis756s35j1u" path="res://gui/btn_update_definitions.gd" id="5_o3hwj"]
 [ext_resource type="Script" uid="uid://bgahi350yomme" path="res://gui/btn_directory_check_virus.gd" id="6_io4sa"]
 
@@ -47,12 +48,14 @@ script = ExtResource("3_ei3ix")
 
 [node name="title" type="Label" parent="Panel" unique_id=1843268669]
 layout_mode = 0
-offset_left = 352.0
-offset_top = 2.0
-offset_right = 683.0
-offset_bottom = 101.0
+offset_left = 24.0
+offset_top = -81.0
+offset_right = 424.0
+offset_bottom = -1.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = ExtResource("4_ei3ix")
 text = "Virus Check"
-horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="add" type="Button" parent="Panel" unique_id=1962286240]

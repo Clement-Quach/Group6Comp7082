@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://cixfacpnr22vu" path="res://gui/PopUps/btn_decrypt.gd" id="1_jxgob"]
 [ext_resource type="Script" uid="uid://db5n8cd2k7f8s" path="res://gui/Btn_encrypt.gd" id="1_npa6s"]
 [ext_resource type="Theme" uid="uid://niwv3juw0yu4" path="res://gui/Styleboxes/main_theme.tres" id="1_ohgju"]
+[ext_resource type="StyleBox" uid="uid://mdr3ua03ll0d" path="res://gui/Styleboxes/header_back.tres" id="4_ohgju"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hyp1n"]
 
@@ -21,16 +22,6 @@ layout_mode = 0
 offset_right = 1120.0
 offset_bottom = 800.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_hyp1n")
-
-[node name="title" type="Label" parent="Panel" unique_id=1843268669]
-layout_mode = 0
-offset_left = 352.0
-offset_top = 2.0
-offset_right = 683.0
-offset_bottom = 101.0
-text = "Title"
-horizontal_alignment = 1
-vertical_alignment = 1
 
 [node name="decrypt" type="Button" parent="Panel" unique_id=1962286240]
 layout_mode = 0
@@ -79,6 +70,18 @@ offset_bottom = 178.0
 tooltip_text = "On: replace the file
 Off: keep the locked/unlocked copy"
 text = "Overwrite"
+
+[node name="title" type="Label" parent="Panel" unique_id=558418704]
+layout_mode = 0
+offset_left = 24.0
+offset_top = -81.0
+offset_right = 424.0
+offset_bottom = -1.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = ExtResource("4_ohgju")
+text = "File Locker"
+vertical_alignment = 1
 
 [connection signal="pressed" from="Panel/decrypt" to="Panel/decrypt" method="_on_pressed"]
 [connection signal="pressed" from="Panel/encrypt" to="Panel/encrypt" method="_on_pressed"]
