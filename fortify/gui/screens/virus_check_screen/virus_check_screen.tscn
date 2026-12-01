@@ -1,0 +1,106 @@
+[gd_scene format=3 uid="uid://cddcshix7cftv"]
+
+[ext_resource type="Theme" uid="uid://niwv3juw0yu4" path="res://gui/styleboxes/screen/screen_theme.tres" id="1_iq0ax"]
+[ext_resource type="StyleBox" uid="uid://baqq7axgjy1m3" path="res://gui/styleboxes/screen/screen_backgroud.tres" id="2_kxtpg"]
+[ext_resource type="Script" uid="uid://bmnx55m1087re" path="res://gui/screens/screen_base.gd" id="3_8lu61"]
+[ext_resource type="Script" uid="uid://jk6sw25k21se" path="res://gui/parts/ui_terminal.gd" id="4_8lu61"]
+[ext_resource type="Script" uid="uid://b8ijw6x3sb10k" path="res://gui/parts/btn_single_function.gd" id="4_si0dx"]
+
+[node name="ScreenBase" type="PanelContainer" unique_id=2128346782]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_iq0ax")
+theme_override_styles/panel = ExtResource("2_kxtpg")
+script = ExtResource("3_8lu61")
+metadata/_custom_type_script = "uid://bmnx55m1087re"
+
+[node name="Panel" type="Panel" parent="." unique_id=1784363014]
+layout_mode = 2
+theme_override_styles/panel = ExtResource("2_kxtpg")
+
+[node name="VirusCheck" type="Button" parent="Panel" unique_id=2000677598]
+layout_mode = 0
+offset_left = 75.0
+offset_top = 100.0
+offset_right = 225.0
+offset_bottom = 180.0
+tooltip_text = "Check a file for viruses"
+text = "Check Virus"
+script = ExtResource("4_si0dx")
+method_name = &"checkForVirus"
+metadata/_custom_type_script = "uid://b8ijw6x3sb10k"
+
+[node name="AIVirusCheck" type="Button" parent="Panel" unique_id=477289709]
+layout_mode = 0
+offset_left = 75.0
+offset_top = 200.0
+offset_right = 225.0
+offset_bottom = 280.0
+tooltip_text = "Ask the our AI about the scan"
+text = "AI Analysis"
+script = ExtResource("4_si0dx")
+method_name = &"generateVirusReport"
+metadata/_custom_type_script = "uid://b8ijw6x3sb10k"
+
+[node name="AddHash" type="Button" parent="Panel" unique_id=1608183307]
+visible = false
+layout_mode = 0
+offset_left = 75.0
+offset_top = 300.0
+offset_right = 225.0
+offset_bottom = 380.0
+text = "Add Hash"
+script = ExtResource("4_si0dx")
+method_name = &"addFileAsVirus"
+metadata/_custom_type_script = "uid://b8ijw6x3sb10k"
+
+[node name="RemoveQuarantine" type="Button" parent="Panel" unique_id=1711185555]
+layout_mode = 0
+offset_left = 76.0
+offset_top = 300.0
+offset_right = 226.0
+offset_bottom = 380.0
+tooltip_text = "Unlock a file that was falsely flagged"
+text = "Remove From 
+Quarantine"
+script = ExtResource("4_si0dx")
+method_name = &"restoreFile"
+metadata/_custom_type_script = "uid://b8ijw6x3sb10k"
+
+[node name="VirusCheckDir" type="Button" parent="Panel" unique_id=921386814]
+layout_mode = 0
+offset_left = 76.0
+offset_top = 400.0
+offset_right = 226.0
+offset_bottom = 480.0
+tooltip_text = "Check for Viruses in a folder"
+text = "Check Folder"
+script = ExtResource("4_si0dx")
+method_name = &"checkDirForVirus"
+metadata/_custom_type_script = "uid://b8ijw6x3sb10k"
+
+[node name="UpdateDefinitions" type="Button" parent="Panel" unique_id=1429879818]
+layout_mode = 0
+offset_left = 700.0
+offset_top = 550.0
+offset_right = 900.0
+offset_bottom = 590.0
+tooltip_text = "Update Anti Virus"
+text = "Update Definitions"
+script = ExtResource("4_si0dx")
+method_name = &"updateDefinitions"
+metadata/_custom_type_script = "uid://b8ijw6x3sb10k"
+
+[node name="UITerminal" type="TextEdit" parent="Panel" unique_id=1731216374]
+layout_mode = 0
+offset_left = 380.0
+offset_top = 100.0
+offset_right = 980.0
+offset_bottom = 500.0
+editable = false
+wrap_mode = 1
+script = ExtResource("4_8lu61")
+metadata/_custom_type_script = "uid://jk6sw25k21se"

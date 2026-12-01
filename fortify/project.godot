@@ -12,16 +12,27 @@ config_version=5
 
 config/name="fortify"
 run/main_scene="uid://dxmacha68srts"
-config/features=PackedStringArray("4.7", "Forward Plus")
+config/features=PackedStringArray("4.6", "Forward Plus")
 config/icon="res://icon.svg"
 
 [autoload]
 
 GlobalLogger="*uid://cc03irdg6ikxi"
+ToolMain="*uid://885odmgwpqk0"
+Navigation="*uid://dsot7xjdcy34b"
+
+[display]
+
+window/size/viewport_width=1200
+window/size/viewport_height=800
 
 [dotnet]
 
 project/assembly_name="fortify"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/gut/plugin.cfg")
 
 [physics]
 

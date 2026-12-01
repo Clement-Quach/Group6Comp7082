@@ -60,8 +60,11 @@ func test_hash_file_matches_sha256_and_empty_file_returns_sentinel() -> void:
 func test_check_virus_reports_missing_file_without_database_access() -> void:
 	var missing := _sample_path + ".missing"
 	var result := _scanner.checkVirus(PackedStringArray([missing]))
-	assert_eq(result, "file not found: " + missing + "\n")
-	assert_eq(_gui.messages, ["file not found: " + missing + "\n"])
+	assert_true(result.contains("Virus scan complete"))
+	assert_true(result.contains("Files selected: 1"))
+	assert_true(result.contains("Not scanned: 1"))
+	assert_true(result.contains("NOT SCANNED — file not found\nPath: " + missing))
+	assert_true(_gui.messages.is_empty())
 
 
 func _write_sample(contents: String) -> void:

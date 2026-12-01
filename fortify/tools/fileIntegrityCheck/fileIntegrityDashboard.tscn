@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dij2e7oct2wjy"]
 
 [ext_resource type="Script" uid="uid://n0vsryqt08ny" path="res://tools/fileIntegrityCheck/UI_connector.gd" id="1_nr1vn"]
+[ext_resource type="StyleBox" uid="uid://bb8wkbhuqd1em" path="res://gui/styleboxes/screen/screen_panel_back.tres" id="2_xvjeb"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3erpg"]
 
@@ -15,17 +16,21 @@
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uj3cd"]
 
 [node name="FileIntegrityDashboard" type="Node2D" unique_id=1622237805]
-position = Vector2(235, 38)
 script = ExtResource("1_nr1vn")
+
+[node name="Panel" type="Panel" parent="." unique_id=1484027118]
+offset_right = 1200.0
+offset_bottom = 800.0
+theme_override_styles/panel = ExtResource("2_xvjeb")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1280536944]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -222.5
-offset_top = -26.0
-offset_right = 899.0
-offset_bottom = 575.0
+offset_left = 50.0
+offset_top = 20.0
+offset_right = 1171.5
+offset_bottom = 621.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -35,6 +40,7 @@ layout_mode = 2
 theme_override_constants/separation = 20
 
 [node name="BtnBack" type="Button" parent="VBoxContainer/ActionToolbar" unique_id=175259772]
+visible = false
 layout_mode = 2
 theme_override_styles/hover = SubResource("StyleBoxFlat_3erpg")
 text = "Back to Main"
