@@ -10,15 +10,18 @@ const MAIN_UI_SCENE = "res://main.tscn"
 @onready var results_tree: Tree = $VBoxContainer/VerificationResultsTree
 @onready var dropdown_algorithm: OptionButton = $VBoxContainer/ActionToolbar/DropdownAlgorithm
 @onready var file_dialog: FileDialog = $VBoxContainer/TargetSelectorDialog
-@onready var btn_select_target: Button = $VBoxContainer/ActionToolbar/BtnSelectTarget
+@onready var more_menu: MenuButton = $VBoxContainer/ActionToolbar/MenuButton
 @onready var btn_add_file: Button = $VBoxContainer/ActionToolbar/BtnAddFile
 @onready var btn_run_verification: Button = $VBoxContainer/ActionToolbar/BtnRunVerification
-@onready var btn_sync_database: Button = $VBoxContainer/ActionToolbar/BtnSyncDatabase
 @onready var btn_schedule: Button = $VBoxContainer/ActionToolbar/BtnSchedule
 @onready var btn_back: Button = $VBoxContainer/ActionToolbar/BtnBack
 
 const JSON_DB_PATH = "res://tools/fileIntegrityCheck/trusted_hashes.json"
 const ScheduleDialogScene = preload("res://tools/fileIntegrityCheck/schedule_dialog.tscn")
+
+# IDs for the "More..." menu items
+const MENU_SELECT_TARGET := 0
+const MENU_SYNC_DB := 1
 
 # Created at runtime in _ready() (it is not a node in the dashboard scene)
 var schedule_dialog: ConfirmationDialog
@@ -50,12 +53,13 @@ func _ready() -> void:
 	# Connect UI Buttons (Assuming they weren't connected in the editor)
 	if not btn_add_file.pressed.is_connected(_on_btn_add_file_pressed):
 		btn_add_file.pressed.connect(_on_btn_add_file_pressed)
-	if not btn_select_target.pressed.is_connected(_on_btn_select_target_pressed):
-		btn_select_target.pressed.connect(_on_btn_select_target_pressed)
 	if not btn_run_verification.pressed.is_connected(_on_btn_run_verification_pressed):
 		btn_run_verification.pressed.connect(_on_btn_run_verification_pressed)
-	if not btn_sync_database.pressed.is_connected(_on_btn_sync_database_pressed):
-		btn_sync_database.pressed.connect(_on_btn_sync_database_pressed)
+	# "More..." menu: rarely used actions
+	var popup := more_menu.get_popup()
+	popup.add_item("Select Target", MENU_SELECT_TARGET)
+	popup.add_item("Sync Database", MENU_SYNC_DB)
+	popup.id_pressed.connect(_on_more_menu_id_pressed)
 	if not btn_schedule.pressed.is_connected(_on_btn_schedule_pressed):
 		btn_schedule.pressed.connect(_on_btn_schedule_pressed)
 	if not btn_back.pressed.is_connected(_on_btn_back_pressed):
@@ -94,6 +98,13 @@ func _on_btn_add_file_pressed() -> void:
 	file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
 	file_dialog.popup_centered(Vector2(600, 400))
 
+func _on_more_menu_id_pressed(id: int) -> void:
+	match id:
+		MENU_SELECT_TARGET:
+			_on_btn_select_target_pressed()
+		MENU_SYNC_DB:
+			_on_btn_sync_database_pressed()
+
 func _on_btn_add_folder_pressed() -> void:
 	current_dialog_mode = DialogMode.ADD_FOLDER
 	file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_DIR
@@ -106,8 +117,8 @@ func _on_btn_select_target_pressed() -> void:
 
 func _on_btn_run_verification_pressed() -> void:
 	# For a simple demo, we verify all files currently listed in the JSON database
-	results_tree.clear()
-	_setup_tree() # Re-create root after clear
+	# Keep existing rows (registered files, earlier results); just mark where this run starts.
+	_add_tree_row("VERIFICATION", "RUN", Time.get_datetime_string_from_system(), Color.CYAN)
 
 	# Shared with the headless scheduler run; uses each record's stored algorithm and writes the integrity log.
 	var summary = FileIntegrityManager.run_full_check("manual")
