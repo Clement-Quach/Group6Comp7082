@@ -219,7 +219,7 @@ func test_check_for_virus_uses_selected_files_and_prints_results() -> void:
 	await _main.checkForVirus()
 
 	assert_eq(_dialog.last_mode, FileDialog.FILE_MODE_OPEN_FILES)
-	assert_eq(_dialog.last_filters, ["*.exe", "*.dll", "*.txt"])
+	assert_eq(_dialog.last_filters, [""])
 	assert_eq(_virus_check.checked_file_sets, [paths])
 	assert_true(_terminal.text.ends_with("virus scan result"))
 
@@ -241,7 +241,7 @@ func test_add_file_as_virus_forwards_selected_file() -> void:
 	await _main.addFileAsVirus()
 
 	assert_eq(_dialog.last_mode, FileDialog.FILE_MODE_OPEN_FILE)
-	assert_eq(_dialog.last_filters, ["*.exe", "*.dll", "*.txt"])
+	assert_eq(_dialog.last_filters, [""])
 	assert_eq(_virus_check.added_files, [SAMPLE_FILE])
 
 
