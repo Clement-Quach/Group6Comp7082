@@ -130,12 +130,15 @@ func generateVirusReport() -> String:
 	var date := Time.get_date_dict_from_system()
 	var path := "user://Logs/VirusResults/%04d-%02d-%02d.txt" % [date.year, date.month, date.day]
 
-	if not FileAccess.file_exists(path):
+	if not FileAccess.file_exists(path) :
 		return "No virus scan results are available for today. Run a file scan first."
 
-	var log_text := _condense_virus_log(FileAccess.get_file_as_string(path))
-	if log_text.strip_edges().is_empty():
+	var raw_text := FileAccess.get_file_as_string(path)
+	var valid_lines := Array(raw_text.split("\n")).filter(func(l): return not l.strip_edges().is_empty() and not l.strip_edges().begins_with("Created on:"))
+	if valid_lines.is_empty():
 		return "Today's virus scan results are empty. Run a file scan first."
+
+	var log_text := _condense_virus_log(raw_text)
 
 	if log_text.length() > VIRUS_LOG_MAX_CHARS:
 		log_text = "[older entries omitted]\n" + log_text.substr(log_text.length() - VIRUS_LOG_MAX_CHARS)
