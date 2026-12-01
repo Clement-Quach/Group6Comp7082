@@ -24,7 +24,7 @@ func printToTerminal(text: String) -> void:
 func checkForVirus() -> void:
 	var result: Dictionary = await fileDialogManager.openDialog(
 		FileDialog.FILE_MODE_OPEN_FILES,
-		["*.exe", "*.dll", "*.txt"]
+		[""]
 	)
 
 	if result["cancelled"]:
@@ -49,7 +49,7 @@ func checkDirForVirus() -> void:
 func addFileAsVirus() -> void:
 	var result: Dictionary = await fileDialogManager.openDialog(
 		FileDialog.FILE_MODE_OPEN_FILE,
-		["*.exe", "*.dll", "*.txt"]
+		[""]
 	)
 
 	if result["cancelled"]:
@@ -73,7 +73,7 @@ func updateDefinitions() -> void:
 func lockFile() -> void:
 	var result: Dictionary = await fileDialogManager.openDialog(
 		FileDialog.FILE_MODE_OPEN_FILE,
-		["*.exe", "*.dll", "*.txt"]
+		[""]
 	)
 
 	if result["cancelled"]:
