@@ -1,9 +1,10 @@
-"""Stand-alone monitor: waits for the scheduled time in schedule.json, then runs the
-Godot file-integrity check headlessly.
+"""Stand-alone monitor: waits for the scheduled time in integrity_schedule.json (in the project's
+user:// folder, written by the Godot Schedule dialog), then runs the Godot file-integrity check headlessly.
 
-    python integrity_scheduler.py                       # defaults: schedule.json next to this file
+    python integrity_scheduler.py                       # config = <user:// folder>/integrity_schedule.json
     python integrity_scheduler.py --config X --project Y
     python integrity_scheduler.py --run-now             # run one check immediately and exit (debug)
+    python integrity_scheduler.py --doctor              # diagnose the setup (read-only)
 
 Exit codes of the Godot runner: 0 = all valid, 1 = tampered/missing found, 2 = error.
 The monitor's own events are written to <project>/Logs/integrity/scheduler.log.
@@ -25,7 +26,9 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:  # allow launching from any working directory / in isolated mode
     sys.path.insert(0, str(HERE))
 
+import doctor  # noqa: E402
 import godot_locator  # noqa: E402
+import user_dir  # noqa: E402
 import schedule_logic as sl  # noqa: E402
 
 DEFAULT_PROJECT = HERE.parents[2]          # .../fortify  (scheduler -> fileIntegrityCheck -> tools -> fortify)
@@ -204,25 +207,64 @@ def setup_logging(log_path: Path, verbose: bool) -> None:
         root.addHandler(sh)
 
 
+# ───────────────────────── config location ─────────────────────────
+
+LEGACY_CONFIG = HERE / "schedule.json"     # old location, inside the project folder
+
+
+def migrate_legacy_config(config: Path, legacy: Path = LEGACY_CONFIG) -> bool:
+    """One-time move: if the user:// config does not exist yet but the old scheduler/schedule.json
+    does, copy it over (the old file is left alone). Returns True if it copied."""
+    if config.exists() or not legacy.is_file():
+        return False
+    try:
+        config.parent.mkdir(parents=True, exist_ok=True)
+        config.write_bytes(legacy.read_bytes())
+    except OSError as e:
+        log.error("Could not migrate %s to %s: %s", legacy, config, e)
+        return False
+    log.info("Migrated schedule config %s -> %s (the old file is no longer used and can be deleted)", legacy, config)
+    return True
+
+
 # ───────────────────────── main ─────────────────────────
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Scheduled Godot file-integrity check monitor")
-    ap.add_argument("--config", type=Path, default=HERE / "schedule.json", help="schedule.json written by the Godot dialog")
+    ap.add_argument("--config", type=Path, default=None,
+                    help=f"schedule file written by the Godot dialog (default: user:// folder of the project, {user_dir.CONFIG_NAME})")
     ap.add_argument("--project", type=Path, default=DEFAULT_PROJECT, help="Godot project folder (contains project.godot)")
     ap.add_argument("--state", type=Path, default=None, help="last-run state file (default: next to --config)")
     ap.add_argument("--log", type=Path, default=None, help="monitor log (default: <project>/Logs/integrity/scheduler.log)")
     ap.add_argument("--poll", type=int, default=20, help="seconds between clock checks")
     ap.add_argument("--timeout", type=int, default=900, help="kill a Godot run after this many seconds")
     ap.add_argument("--run-now", action="store_true", help="run one check immediately and exit")
+    ap.add_argument("--doctor", action="store_true", help="print what the scheduler resolved (python, godot, config, DBs) and what is wrong, then exit")
+    ap.add_argument("--is-running", action="store_true", help="silent probe: exit 0 if a monitor is already running, 1 if not")
     ap.add_argument("--stop-after-run", action="store_true", help="exit after the first scheduled run (for testing)")
     ap.add_argument("--verbose", action="store_true")
     args = ap.parse_args(argv)
 
-    config = args.config.resolve()
     project = args.project.resolve()
+    config = (args.config or user_dir.default_config_path(project)).resolve()
     state = (args.state or config.with_name("scheduler_state.json")).resolve()
+
+    def monitor_running() -> bool:
+        """True if another monitor holds the lock (briefly takes and releases it otherwise)."""
+        fh = acquire_single_instance(state.with_name("scheduler.lock"))
+        if fh is None:
+            return True
+        fh.close()
+        return False
+
+    if args.is_running:   # silent probe used by the Godot dialog: exit 0 = running, 1 = not running
+        return 0 if monitor_running() else 1
+
     setup_logging((args.log or project / "Logs" / "integrity" / "scheduler.log").resolve(), args.verbose)
+    migrate_legacy_config(config)
+
+    if args.doctor:
+        return doctor.run_doctor(project, config, state, monitor_running)
 
     def runner(schedule: sl.Schedule) -> int | None:
         return run_godot(schedule, project, args.timeout)
