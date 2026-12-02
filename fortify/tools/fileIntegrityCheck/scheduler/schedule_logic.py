@@ -28,7 +28,6 @@ class Schedule:
     weekdays: frozenset[int]  # 0=Mon .. 6=Sun
     at: time
     godot_executable_path: str
-    log_file_path: str
 
 
 # ───────────────────────── parsing ─────────────────────────
@@ -70,7 +69,6 @@ def parse_schedule(data: dict) -> Schedule:
         weekdays=days,
         at=_parse_time(data.get("schedule_time_24h", "02:30")),
         godot_executable_path=str(data.get("godot_executable_path", "")).strip(),
-        log_file_path=str(data.get("log_file_path", "")).strip(),
     )
 
 

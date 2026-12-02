@@ -1,10 +1,15 @@
 extends ConfirmationDialog
 
 ## Schedule editor.
-## Writes res://tools/fileIntegrityCheck/scheduler/schedule.json — the bridge file between this module and the
-## standalone Python checker.
+## Writes user://integrity_schedule.json — the bridge file between this module and the
+## standalone Python checker (user:// is writable in exported builds; res:// is not).
 
-const SCHEDULE_JSON_PATH := "res://tools/fileIntegrityCheck/scheduler/schedule.json"
+## Emitted after Save: status is a SchedulerLauncher.Status value, message is a human-readable line.
+signal scheduler_status(status: int, message: String)
+
+const SCHEDULE_JSON_PATH := "user://integrity_schedule.json"
+## Old location, read only as a fallback until the first Save writes the new file.
+const LEGACY_SCHEDULE_JSON_PATH := "res://tools/fileIntegrityCheck/scheduler/schedule.json"
 const MONTHS := ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
 const DAYS   := ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]
 
@@ -15,10 +20,8 @@ var month_checks: Array[CheckBox] = []
 var day_checks: Array[CheckBox] = []
 var time_edit: LineEdit
 var exe_path_edit: LineEdit
-var log_path_edit: LineEdit
 var error_label: Label
 
-var _browse_mode := 0          # 0 = exe, 1 = log
 var _file_dialog: FileDialog
 
 func _ready() -> void:
@@ -111,8 +114,8 @@ func _build_ui() -> void:
 	root.add_child(HSeparator.new())
 
 	# Path rows
-	exe_path_edit    = _add_path_row(root, "Godot executable path:",     _on_browse_exe)
-	log_path_edit    = _add_path_row(root, "Log file path:",             _on_browse_log)
+	# Optional: Godot is auto-detected when this is empty. Logs always go to user://Logs/integrity/.
+	exe_path_edit    = _add_path_row(root, "Godot executable path (optional, empty = auto-detect):", _on_browse_exe)
 
 	# Inline error label
 	error_label = Label.new()
@@ -175,21 +178,12 @@ func _create_file_dialog() -> void:
 	add_child(_file_dialog)
 
 func _on_browse_exe() -> void:
-	_browse_mode = 0
 	_file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
 	_file_dialog.title = "Select executable"
 	_file_dialog.popup_centered_ratio(0.6)
 
-func _on_browse_log() -> void:
-	_browse_mode = 1
-	_file_dialog.file_mode = FileDialog.FILE_MODE_SAVE_FILE
-	_file_dialog.title = "Select log file path"
-	_file_dialog.popup_centered_ratio(0.6)
-
 func _on_file_dialog_file(path: String) -> void:
-	match _browse_mode:
-		0: exe_path_edit.text = path
-		1: log_path_edit.text = path
+	exe_path_edit.text = path
 
 func _on_file_dialog_dir(_path: String) -> void:
 	pass
@@ -201,9 +195,12 @@ func _on_about_to_popup() -> void:
 	_load_existing()
 
 func _load_existing() -> void:
-	if not FileAccess.file_exists(SCHEDULE_JSON_PATH):
+	var path := SCHEDULE_JSON_PATH
+	if not FileAccess.file_exists(path):
+		path = LEGACY_SCHEDULE_JSON_PATH
+	if not FileAccess.file_exists(path):
 		return
-	var f = FileAccess.open(SCHEDULE_JSON_PATH, FileAccess.READ)
+	var f = FileAccess.open(path, FileAccess.READ)
 	if f == null:
 		return
 	var data = JSON.parse_string(f.get_as_text())
@@ -241,14 +238,24 @@ func _apply_to_ui(data: Dictionary) -> void:
 
 	time_edit.text      = str(data.get("schedule_time_24h", "02:30"))
 	exe_path_edit.text  = str(data.get("godot_executable_path", ""))
-	log_path_edit.text  = str(data.get("log_file_path", ""))
 
 func _on_confirmed() -> void:
 	if not _validate_and_show():
 		call_deferred("popup_centered")   # dialog already closed → reopen
 		return
-	_write_json(_collect_data())
+	var data := _collect_data()
+	_write_json(data)
 	print("Schedule saved to: ", ProjectSettings.globalize_path(SCHEDULE_JSON_PATH))
+	_start_monitor_if_enabled(data)
+
+## Saving a schedule also makes sure the Python monitor is running, so no terminal is needed.
+func _start_monitor_if_enabled(data: Dictionary) -> void:
+	if not data.get("integrity_check_enabled", true):
+		scheduler_status.emit(SchedulerLauncher.Status.ALREADY_RUNNING, "Schedule saved (integrity check is disabled, scheduler not started).")
+		return
+	var result: Dictionary = SchedulerLauncher.ensure_running()
+	print("Scheduler: ", result.message)
+	scheduler_status.emit(result.status, result.message)
 
 func _collect_data() -> Dictionary:
 	return {
@@ -257,13 +264,12 @@ func _collect_data() -> Dictionary:
 		"schedule_date":  "All" if chk_day_all.button_pressed   else _join_selected(day_checks, DAYS),
 		"schedule_time_24h": time_edit.text.strip_edges(),
 		"godot_executable_path": exe_path_edit.text.strip_edges(),
-		"log_file_path": log_path_edit.text.strip_edges(),
 	}
 
 func _write_json(payload: Dictionary) -> void:
 	var f = FileAccess.open(SCHEDULE_JSON_PATH, FileAccess.WRITE)
 	if f == null:
-		push_error("Cannot write schedule.json: " + str(FileAccess.get_open_error()))
+		push_error("Cannot write integrity_schedule.json: " + str(FileAccess.get_open_error()))
 		return
 	f.store_string(JSON.stringify(payload, "\t"))
 	f.close()
@@ -274,8 +280,6 @@ func _validate_and_show() -> bool:
 	var err := ""
 	if not _is_valid_time(time_edit.text.strip_edges()):
 		err = "Time must be HH:MM in 24-hour format (e.g. 02:30)."
-	elif exe_path_edit.text.strip_edges().is_empty():
-		err = "Executable path is required."
 	error_label.text = err
 	error_label.visible = not err.is_empty()
 	return err.is_empty()
