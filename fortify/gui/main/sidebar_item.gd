@@ -70,6 +70,7 @@ func _ready() -> void:
 	pressed.connect(_on_pressed)
 
 
+
 func _ensure_icon_node() -> void:
 	if _icon_rect and is_instance_valid(_icon_rect):
 		_icon_rect.visible = true

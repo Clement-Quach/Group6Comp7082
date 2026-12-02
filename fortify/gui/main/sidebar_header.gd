@@ -23,6 +23,8 @@ extends Button
 		title_font_size = value
 		_sync_label_node()
 
+@onready var home_button:SidebarItem = $"../Home"
+
 const SLOT_SIZE := 80.0
 const ICON_SIZE := 80.0
 const ICON_OFFSET := (SLOT_SIZE - ICON_SIZE) * 0.5 # 0.0 px
@@ -56,8 +58,12 @@ func _ready() -> void:
 		return
 
 	set_expanded(false, true)
+	
+	pressed.connect(_on_pressed)
 
-
+func _on_pressed() -> void:
+	home_button._on_pressed()
+	
 func _ensure_icon_node() -> void:
 	if _icon_rect and is_instance_valid(_icon_rect):
 		_icon_rect.visible = true
