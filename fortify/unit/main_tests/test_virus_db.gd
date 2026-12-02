@@ -22,6 +22,30 @@ func test_classify_uses_whitelist_then_user_then_official_precedence() -> void:
 	database.free()
 
 
+func test_update_rejects_missing_or_detached_host_without_network_access() -> void:
+	var database := _new_in_memory_database()
+	var result := await database.update_official(null)
+	assert_eq(result["error"], ERR_UNCONFIGURED)
+	assert_true(result["message"].contains("needs a host node inside the scene tree"))
+	assert_false(result["updated"])
+	var detached_host := Node.new()
+	result = await database.update_official(detached_host)
+	assert_eq(result["error"], ERR_UNCONFIGURED)
+	assert_true(result["message"].contains("needs a host node inside the scene tree"))
+	detached_host.free()
+	database.free()
+
+
+func test_response_validation_distinguishes_success_timeout_and_http_errors() -> void:
+	var database := _new_in_memory_database()
+	assert_eq(database._check_response(HTTPRequest.RESULT_SUCCESS, 200)["error"], OK)
+	assert_eq(database._check_response(HTTPRequest.RESULT_TIMEOUT, 0)["error"], ERR_TIMEOUT)
+	assert_eq(database._check_response(HTTPRequest.RESULT_SUCCESS, 404)["error"], ERR_FILE_NOT_FOUND)
+	assert_eq(database._check_response(HTTPRequest.RESULT_SUCCESS, 503)["error"], ERR_CANT_CONNECT)
+	assert_eq(database._check_response(HTTPRequest.RESULT_CONNECTION_ERROR, 200)["error"], ERR_CANT_CONNECT)
+	database.free()
+
+
 func _new_in_memory_database() -> virusDB:
 	var database := virusDB.new()
 	database._official = SignatureStore.new(false)

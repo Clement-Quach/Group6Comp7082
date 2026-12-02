@@ -15,6 +15,7 @@ class NoUiFileDialogManager:
 
 var _host: Node
 var _manager: fileBackupManager
+var _gui: CaptureGui
 var _source_path := ""
 var _backup_path := ""
 
@@ -25,9 +26,9 @@ func before_each() -> void:
 	_backup_path = base + ".bak_manual"
 
 	_host = Node.new()
-	var gui := CaptureGui.new()
-	gui.name = "Control"
-	_host.add_child(gui)
+	_gui = CaptureGui.new()
+	_gui.name = "Control"
+	_host.add_child(_gui)
 	var main := tool_main.new()
 	_host.add_child(main)
 	var dialog := NoUiFileDialogManager.new()
@@ -37,6 +38,7 @@ func before_each() -> void:
 	main.add_child(_manager)
 	main.fileBackup = _manager
 	add_child(_host)
+	main.terminal_printed.connect(_gui.printToTerminal)
 
 
 func after_each() -> void:
@@ -70,6 +72,39 @@ func test_restore_from_backup_rejects_invalid_or_missing_paths() -> void:
 	assert_eq(_manager.restore_from_backup(_source_path), ERR_INVALID_PARAMETER)
 	assert_eq(_manager.restore_from_backup(_backup_path), ERR_FILE_NOT_FOUND)
 	assert_eq(_manager.create_backup(_source_path + ".missing"), ERR_FILE_NOT_FOUND)
+	assert_eq(_manager.restore_by_backup(_source_path), ERR_FILE_NOT_FOUND)
+
+
+func test_empty_file_backup_can_be_restored() -> void:
+	var source := FileAccess.open(_source_path, FileAccess.WRITE)
+	source.close()
+
+	assert_eq(_manager.create_backup(_source_path), OK)
+	var created_backups := _find_backups()
+	assert_eq(created_backups.size(), 1)
+	assert_eq(_manager.restore_from_backup(created_backups[0]), OK)
+	assert_true(FileAccess.file_exists(_source_path))
+	assert_eq(FileAccess.get_file_as_bytes(_source_path).size(), 0)
+
+
+func test_truncated_backup_is_rejected_without_creating_restored_file() -> void:
+	var malformed := FileAccess.open(_backup_path, FileAccess.WRITE)
+	malformed.store_16(20)
+	malformed.close()
+
+	assert_eq(_manager.restore_from_backup(_backup_path), ERR_FILE_CORRUPT)
+	assert_false(FileAccess.file_exists(_source_path))
+	assert_true(_gui.messages.back().contains("The backup is incomplete or damaged."))
+
+
+func test_corrupt_compressed_backup_is_rejected() -> void:
+	var malformed := FileAccess.open(_backup_path, FileAccess.WRITE)
+	malformed.store_32(20)
+	malformed.store_buffer(PackedByteArray([0, 1, 2, 3]))
+	malformed.close()
+
+	assert_eq(_manager.restore_from_backup(_backup_path), ERR_FILE_CORRUPT)
+	assert_false(FileAccess.file_exists(_source_path))
 
 
 func _find_backups() -> Array[String]:

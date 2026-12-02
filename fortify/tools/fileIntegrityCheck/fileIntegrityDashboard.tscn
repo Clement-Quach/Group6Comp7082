@@ -11,15 +11,19 @@
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_60n8q"]
 
-[node name="FileIntegrityDashboard" type="Node2D" unique_id=1622237805]
+[node name="FileIntegrityDashboard" type="Control" unique_id=1817035051]
+layout_mode = 3
+anchors_preset = 0
 script = ExtResource("1_nr1vn")
 
 [node name="Panel" type="Panel" parent="." unique_id=1484027118]
+layout_mode = 0
 offset_right = 1160.0
 offset_bottom = 760.0
 theme_override_styles/panel = ExtResource("2_xvjeb")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1280536944]
+layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

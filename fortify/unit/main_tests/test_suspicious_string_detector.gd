@@ -43,6 +43,45 @@ func test_scan_rejects_files_above_configured_size_limit() -> void:
 	assert_eq(result["error"], "File exceeds the maximum scan size.")
 
 
+func test_clean_file_has_no_findings_and_reports_clean_status() -> void:
+	_write_text("ordinary notes for a meeting")
+
+	var result := _detector.scan_file(_test_path)
+
+	assert_true(result["success"])
+	assert_true(result["findings"].is_empty())
+	assert_eq(_detector.check_strings(_test_path), "Suspicious indicator check: no indicators found.\n")
+
+
+func test_destructive_command_is_reported_with_high_severity() -> void:
+	_write_text("cleanup script: rm -rf /tmp/example")
+
+	var result := _detector.scan_file(_test_path)
+	var destructive_findings: Array = result["findings"].filter(
+		func(finding: Dictionary) -> bool: return finding["category"] == "Destructive Commands"
+	)
+	var output := _detector.check_strings(_test_path)
+
+	assert_eq(destructive_findings.size(), 1)
+	assert_eq(destructive_findings[0]["severity"], "High")
+	assert_true(output.contains("heuristic; not proof of malware"))
+	assert_true(output.contains("potential impact: High | indicator: rm -rf"))
+
+
+func test_scan_reports_ipv4_pattern_with_low_severity() -> void:
+	_write_text("servers: 192.0.2.12 and 198.51.100.8")
+
+	var result := _detector.scan_file(_test_path)
+	var ip_findings: Array = result["findings"].filter(
+		func(finding: Dictionary) -> bool: return finding["category"] == "IPv4 Address"
+	)
+
+	assert_true(result["success"])
+	assert_eq(ip_findings.size(), 2)
+	assert_eq(ip_findings[0]["severity"], "Low")
+	assert_eq(ip_findings[0]["type"], "Pattern")
+
+
 func _write_text(contents: String) -> void:
 	var file := FileAccess.open(_test_path, FileAccess.WRITE)
 	file.store_string(contents)

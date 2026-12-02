@@ -108,10 +108,19 @@ func restore_from_backup(backup_path: String) -> Error:
 	var compressed := file.get_buffer(file.get_length() - 4)
 	file.close()
 
-	var data := compressed.decompress(
-		original_size,
-		FileAccess.COMPRESSION_ZSTD
-	)
+	var data: PackedByteArray
+	if original_size == 0:
+		# decompress() rejects a zero output buffer. Give ZSTD one byte of
+		# capacity; a valid empty payload still returns a zero-length array.
+		data = PackedByteArray() if compressed.is_empty() else compressed.decompress(
+			1,
+			FileAccess.COMPRESSION_ZSTD
+		)
+	else:
+		data = compressed.decompress(
+			original_size,
+			FileAccess.COMPRESSION_ZSTD
+		)
 
 	if data.size() != original_size:
 		_report_failure("Restore", backup_path, ERR_FILE_CORRUPT, "The backup is incomplete or damaged, so Fortify could not restore it.")

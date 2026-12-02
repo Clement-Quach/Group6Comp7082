@@ -48,6 +48,44 @@ func test_analyze_empty_file_reports_empty_success() -> void:
 	assert_eq(result["entropy_level"], "Empty")
 
 
+func test_analyze_missing_file_reports_failure() -> void:
+	var result := _checker.analyze_file(_test_path)
+
+	assert_false(result["success"])
+	assert_eq(result["error"], "File does not exist.")
+	assert_eq(result["entropy_level"], "Unknown")
+	assert_eq(result["file_size"], 0)
+
+
+func test_analyze_rejects_file_above_configured_size_limit() -> void:
+	_checker.max_file_size_bytes = 3
+	var file := FileAccess.open(_test_path, FileAccess.WRITE)
+	file.store_buffer(PackedByteArray([1, 2, 3, 4]))
+	file.close()
+
+	var result := _checker.analyze_file(_test_path)
+
+	assert_false(result["success"])
+	assert_eq(result["file_size"], 4)
+	assert_eq(result["error"], "File exceeds maximum analysis size.")
+
+
+func test_check_entropy_warns_for_high_entropy_file() -> void:
+	var all_bytes := PackedByteArray()
+	for byte_value in 256:
+		all_bytes.append(byte_value)
+	var file := FileAccess.open(_test_path, FileAccess.WRITE)
+	file.store_buffer(all_bytes)
+	file.close()
+
+	var output := _checker.check_entropy(_test_path)
+
+	assert_true(output.contains("File randomness (entropy): 8.00 / 8.00 — High"))
+	assert_true(output.contains("not a malware verdict"))
+	assert_true(output.contains("common in compressed or encrypted files"))
+	assert_true(output.contains("does not confirm malware"))
+
+
 func _remove_test_file() -> void:
 	if FileAccess.file_exists(_test_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(_test_path))

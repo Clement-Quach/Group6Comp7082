@@ -16,6 +16,7 @@ class NoUiFileDialogManager:
 var _host: Node
 var _main: tool_main
 var _manager: Encryptor
+var _gui: CaptureGui
 var _plain_path := ""
 var _encrypted_path := ""
 var _restored_path := ""
@@ -28,9 +29,9 @@ func before_each() -> void:
 	_restored_path = base + ".restored.txt"
 
 	_host = Node.new()
-	var gui := CaptureGui.new()
-	gui.name = "Control"
-	_host.add_child(gui)
+	_gui = CaptureGui.new()
+	_gui.name = "Control"
+	_host.add_child(_gui)
 	_main = tool_main.new()
 	_host.add_child(_main)
 	var dialog := NoUiFileDialogManager.new()
@@ -40,6 +41,7 @@ func before_each() -> void:
 	_main.add_child(_manager)
 	_main.encryptor = _manager
 	add_child(_host)
+	_main.terminal_printed.connect(_gui.printToTerminal)
 
 
 func after_each() -> void:
@@ -60,6 +62,44 @@ func test_encrypt_then_decrypt_restores_original_bytes() -> void:
 	assert_true(FileAccess.file_exists(_encrypted_path))
 	assert_eq(_manager.decrypt_file(_encrypted_path, "test password", _restored_path), OK)
 	assert_eq(FileAccess.get_file_as_string(_restored_path), original)
+
+
+func test_encrypt_and_decrypt_in_place_restores_original_contents() -> void:
+	var original := "in-place encryption fixture"
+	var file := FileAccess.open(_plain_path, FileAccess.WRITE)
+	file.store_string(original)
+	file.close()
+
+	assert_eq(_manager.encrypt_file(_plain_path, "same-path password"), OK)
+	assert_ne(FileAccess.get_file_as_bytes(_plain_path), original.to_utf8_buffer())
+	assert_eq(_manager.decrypt_file(_plain_path, "same-path password"), OK)
+	assert_eq(FileAccess.get_file_as_string(_plain_path), original)
+	assert_true(_gui.messages[-2].contains("Encryption complete"))
+	assert_true(_gui.messages[-1].contains("Decryption complete"))
+
+
+func test_missing_encrypted_input_does_not_create_decrypted_output() -> void:
+	var file := FileAccess.open(_plain_path, FileAccess.WRITE)
+	file.store_string("encrypted fixture")
+	file.close()
+	assert_eq(_manager.encrypt_file(_plain_path, "correct password", _encrypted_path), OK)
+
+	var missing_encrypted_path := _encrypted_path + ".missing"
+	var result := _manager.decrypt_file(missing_encrypted_path, "password", _restored_path)
+
+	assert_ne(result, OK)
+	assert_false(FileAccess.file_exists(_restored_path))
+	assert_true(_gui.messages.back().contains("Decryption failed"))
+	assert_true(_gui.messages.back().contains("selected encrypted file could not be found"))
+
+
+func test_missing_input_reports_failure_and_does_not_create_output() -> void:
+	var result := _manager.encrypt_file(_plain_path + ".missing", "password", _encrypted_path)
+
+	assert_ne(result, OK)
+	assert_false(FileAccess.file_exists(_encrypted_path))
+	assert_true(_gui.messages.back().contains("Encryption failed"))
+	assert_true(_gui.messages.back().contains("could not read the selected file"))
 
 
 func _remove_file(path: String) -> void:
