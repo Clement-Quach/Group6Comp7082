@@ -12,12 +12,24 @@ signal terminal_printed(text: String)
 @export var metricsTool: PerformanceMetrics
 @export var virusCheck: virusCheckTool
 @export var virusDatabase: virusDB
-@export var virusQuarantine: virusQuarantineTool
+@export var virusQuarantine: VirusQuarantineTool
 
 
 
 func printToTerminal(text: String) -> void:
 	terminal_printed.emit(text)
+
+func hash_file(path: String) -> String:
+	var data = FileAccess.get_file_as_bytes(path)
+
+	var ctx = HashingContext.new()
+	ctx.start(HashingContext.HASH_SHA256)
+	if data.size() == 0:
+		return "0"
+	ctx.update(data)
+
+	return ctx.finish().hex_encode()
+
 
 
 #VIRUS CHECK SECTION START ============================
@@ -46,17 +58,66 @@ func checkDirForVirus() -> void:
 #VIRUS CHECK SECTION END ============================
 	
 #VIRUS DATABASE SECTION START ============================
-func addFileAsVirus() -> void:
+func connectVirusDbChanged(callable: Callable) -> void:
+	if virusDatabase != null and not virusDatabase.db_changed.is_connected(callable):
+		virusDatabase.db_changed.connect(callable)
+
+func disconnectVirusDbChanged(callable: Callable) -> void:
+	if virusDatabase != null and virusDatabase.db_changed.is_connected(callable):
+		virusDatabase.db_changed.disconnect(callable)
+
+func getWhitelistEntries() -> Array[Dictionary]:
+	return virusDatabase.get_whitelist_entries() if virusDatabase != null else []
+
+func getPersonalDbEntries() -> Array[Dictionary]:
+	return virusDatabase.get_user_entries() if virusDatabase != null else []
+
+func addWhitelistHash(hex: String, sig_name: String = "Whitelisted") -> Error:
+	return virusDatabase.add_whitelist_hash(hex, sig_name) if virusDatabase != null else ERR_UNCONFIGURED
+
+func addPersonalDbHash(hex: String, sig_name: String = "UserAdded") -> Error:
+	return virusDatabase.add_user_hash(hex, sig_name) if virusDatabase != null else ERR_UNCONFIGURED
+
+func removeWhitelistHash(hex: String) -> Error:
+	return virusDatabase.remove_whitelist_hash(hex)
+
+func removePersonalDbHash(hex: String) -> Error:
+	return virusDatabase.remove_user_hash(hex)
+	
+func addFileAsVirus() -> Error:
 	var result: Dictionary = await fileDialogManager.openDialog(
 		FileDialog.FILE_MODE_OPEN_FILE,
 		[""]
 	)
 
-	if result["cancelled"]:
-		return
+	if result.get("cancelled", true):
+		return ERR_SKIP
 
-	virusCheck.addFileAsVirus(result["path"]) # TODO change to virusDB
-	
+	var path := str(result.get("path", ""))
+	if path.is_empty():
+		return ERR_FILE_NOT_FOUND
+	if virusDatabase == null:
+		return ERR_UNCONFIGURED
+
+	return virusDatabase.add_user_hash(hash_file(path))
+
+
+func addFileAsException() -> Error:
+	var result: Dictionary = await fileDialogManager.openDialog(
+		FileDialog.FILE_MODE_OPEN_FILE,
+		[""]
+	)
+
+	if result.get("cancelled", true):
+		return ERR_SKIP
+
+	var path := str(result.get("path", ""))
+	if path.is_empty():
+		return ERR_FILE_NOT_FOUND
+	if virusDatabase == null:
+		return ERR_UNCONFIGURED
+
+	return virusDatabase.add_whitelist_hash(hash_file(path))
 
 func updateDefinitions() -> void:
 	printToTerminal("Attempting to pull definition updates\n")
@@ -70,49 +131,72 @@ func updateDefinitions() -> void:
 #VIRUS DATABASE SECTION END ============================
 
 #VIRUS QUARANTINE SECTION START ============================
+func connectQuarantineChanged(callable: Callable) -> void:
+	if not virusQuarantine.changed.is_connected(callable):
+		virusQuarantine.changed.connect(callable)
+		
+func disconnectQuarantineChanged(callable: Callable) -> void:
+	if virusQuarantine.changed.is_connected(callable):
+		virusQuarantine.changed.disconnect(callable)
+
+func getQuarantineCount() -> int:
+	return virusQuarantine.get_count()
+
+func getQuarantineIds() -> Array[String]:
+	return virusQuarantine.get_ids()
+
+func getQuarantineRecord(id: String) -> Dictionary:
+	return virusQuarantine.get_record(id)
+
+func lockQuarantineFile(path: String, reason: String = "") -> Error:
+	return virusQuarantine.lock_file(path, reason)
+
+func unlockQuarantineFiles(ids: Array[String], force_overwrite: bool = false) -> Error:
+	return virusQuarantine.unlock_files(ids, force_overwrite)
+
+func deleteQuarantineFiles(ids: Array[String]) -> Error:
+	return virusQuarantine.delete_files(ids)
+
+func whitelistQuarantineFiles(ids: Array[String], force_overwrite: bool = false) -> Error:
+	return virusQuarantine.whitelist_files(ids, force_overwrite)
+
+
 func lockFile() -> void:
+	if fileDialogManager == null:
+		return
 	var result: Dictionary = await fileDialogManager.openDialog(
 		FileDialog.FILE_MODE_OPEN_FILE,
 		[""]
 	)
-
-	if result["cancelled"]:
+	if result.get("cancelled", true):
 		return
+	var path := str(result.get("path", ""))
+	if not path.is_empty():
+		lockQuarantineFile(path)
 
-	virusQuarantine.lockFile(result["path"])
-
-func restoreFile() -> void:
-	var result: Dictionary = await fileDialogManager.openDialog(
-		FileDialog.FILE_MODE_OPEN_FILE,
-		["*.quarantine"]
-	)
-
-	if result["cancelled"]:
-		return
-
-	virusQuarantine.unlockFile(result["path"])
 #VIRUS QUARANTINE SECTION END ============================
 
 #PERFORMANCE METRICS SECTION START ============================
-func subscribeToMetrics(
-		on_short: Callable = Callable(),
-		on_hour: Callable = Callable(),
-		on_status: Callable = Callable()
-) -> int:
-	return metricsTool.subscribe(on_short, on_hour, on_status)
+func connectMetricsUpdated(cb: Callable) -> void:
+	if not metricsTool.updated.is_connected(cb):
+		metricsTool.updated.connect(cb)
 
-func unsubscribeFromMetrics(sub_id: int) -> void:
-	return metricsTool.unsubscribe(sub_id)
+func disconnectMetricsUpdated(cb: Callable) -> void:
+	if metricsTool.updated.is_connected(cb):
+		metricsTool.updated.disconnect(cb)
+
+func isMetricsUnavailable() -> bool:
+	return metricsTool.is_unavailable()
 
 func acceptMetricsAsNormal() -> void:
-	return metricsTool.accept_current_as_normal()
+		metricsTool.accept_current_as_normal()
 
 func getShortMetricSamples() -> Array[Dictionary]:
 	return metricsTool.short_samples
 
 func getLongMetricSamples() -> Array[Dictionary]:
 	return metricsTool.long_samples
-	
+
 func getMetricStatus() -> Dictionary:
 	return metricsTool.status
 #PERFORMANCE METRICS SECTION END ============================

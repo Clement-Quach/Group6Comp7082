@@ -1,6 +1,8 @@
 extends Node
 class_name PerformanceMetrics
-## Runs a SystemSampler and broadcasts three different sets
+## Runs a SystemSampler and broadcasts channel updates and fatal errors via a single signal.
+
+signal updated(channel: String, err: Error)
 
 ## SHORT SET: Runs every interval, saves up to SHORT_CAP
 const SAMPLE_INTERVAL := 1.0
@@ -14,7 +16,6 @@ const TOP_N := 10
 ## ANOMALY: Check if the last ANOMALY_N items are significantly higher than before
 const ANOMALY_N := 10
 
-const CHANNELS := ["short", "long", "status"]
 const MAX_ERRORS := 3
 
 var _detector := AnomalyDetector.new()
@@ -23,8 +24,6 @@ var _stopped := false
 var _sampler: SystemSampler
 var _timer: Timer
 var _tick := 0
-var _subscribers: Dictionary = {}
-var _next_sub_id := 1
 
 var short_samples: Array[Dictionary] = []
 var long_samples: Array[Dictionary] = []
@@ -44,46 +43,15 @@ func _ready() -> void:
 	_on_tick()
 
 
-## Subscribe for changes. Callbacks receive the updated data or ERR_UNAVAILABLE on fatal error.
-func subscribe(
-		on_short: Callable = Callable(),
-		on_long: Callable = Callable(),
-		on_status: Callable = Callable()
-) -> int:
-	var id := _next_sub_id
-	_next_sub_id += 1
-	_subscribers[id] = {
-		"short": on_short,
-		"long": on_long,
-		"status": on_status
-	}
-	return id
-
-
-func unsubscribe(sub_id: int) -> void:
-	_subscribers.erase(sub_id)
+func is_unavailable() -> bool:
+	return _stopped or status.get("state") == "error"
 
 
 func accept_current_as_normal() -> void:
+	if is_unavailable():
+		return
 	_detector.accept(status)
 	_reevaluate()
-
-
-func _dispatch(channel: String, args: Array) -> void:
-	var dead_ids: Array[int] = []
-	for id in _subscribers:
-		var entry: Dictionary = _subscribers[id]
-		var any_valid := false
-		for ch in CHANNELS:
-			var cb: Callable = entry.get(ch, Callable())
-			if cb.is_valid():
-				any_valid = true
-				if ch == channel:
-					cb.callv(args)
-		if not any_valid:
-			dead_ids.append(id)
-	for id in dead_ids:
-		_subscribers.erase(id)
 
 
 func _stop_running() -> void:
@@ -115,9 +83,7 @@ func _on_sample(s: Dictionary) -> void:
 			GlobalLogger.InfoLog("Performance metric sample failed fatally.\n")
 			_stop_running()
 			status = {"state": "error"}
-			_dispatch("short", [ERR_UNAVAILABLE])
-			_dispatch("long", [ERR_UNAVAILABLE])
-			_dispatch("status", [ERR_UNAVAILABLE])
+			updated.emit("status", ERR_UNAVAILABLE)
 		return
 
 	_current_errors = 0
@@ -131,13 +97,13 @@ func _on_sample(s: Dictionary) -> void:
 		"top_ram": top_ram,
 	}
 	_push(short_samples, entry, SHORT_CAP)
-	_dispatch("short", [OK])
+	updated.emit("short", OK)
 
 	if top_cpu.is_empty() and top_ram.is_empty():
 		return
 	_push(long_samples, entry, LONG_CAP)
 	_reevaluate()
-	_dispatch("long", [OK])
+	updated.emit("long", OK)
 
 
 func _push(arr: Array, entry: Dictionary, cap: int) -> void:
@@ -151,4 +117,4 @@ func _reevaluate() -> void:
 	var start := maxi(count - ANOMALY_N, 0)
 	var recent := long_samples.slice(start, count)
 	status = _detector.evaluate(recent)
-	_dispatch("status", [OK])
+	updated.emit("status", OK)

@@ -117,6 +117,21 @@ func has_hash(hex: String) -> bool:
 
 func size() -> int:
 	return _names.size()
+	
+
+# Add to SignatureStore:
+func get_entries() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var count := _names.size()
+	for e in count:
+		var raw := _hashes.slice(e * HASH_BYTES, (e + 1) * HASH_BYTES)
+		out.append({
+			"hash": raw.hex_encode(),
+			"name": _string_at(_names[e]),
+			"source": _string_at(_sources[e]),
+			"added": _added[e],
+		})
+	return out
 
 
 # ---------------------------------------------------------------------------
