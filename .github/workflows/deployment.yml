@@ -1,38 +1,34 @@
 name: Deploy Demo Builds
 
-on:
+"on":
   workflow_run:
-    workflows: ["Godot Unit Tests"]
+    workflows: ["Godot Unit Tests"]   # must match the name: in tests.yml exactly
     types: [completed]
-    branches: [main]
-  workflow_dispatch:
+    branches: [ main ]
+  workflow_dispatch:    # Also lets you click "Run workflow" manually (not gated by tests)
 
 permissions:
-  contents: write
-
-env:
-  GODOT_VERSION: 4.7.2
+  contents: write       # Needed to push new version tags and create GitHub Releases
 
 jobs:
   build-and-release:
     name: Build, Auto-Tag & Release Demos
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          fetch-depth: 0  # Required so git can see previous version tags
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-          fetch-depth: 0
 
       - name: Create secrets.cfg
-        env:
-          GROQ_SECRET: ${{ secrets.GROQ_SECRET }}
-        run: printf '%s\n' "$GROQ_SECRET" > fortify/secrets.cfg
+        run: |
+          cat << 'EOF' > fortify/secrets.cfg
+          ${{ secrets.GROQ_SECRET }}
+          EOF
 
       - name: Generate Next Version Tag
         id: version
@@ -42,6 +38,7 @@ jobs:
           if [ -z "$LATEST_TAG" ]; then
             NEXT_TAG="v0.1.0"
           else
+            # Strips 'v' and increments the last number (e.g., v0.1.0 -> v0.1.1)
             BASE=$(echo "$LATEST_TAG" | sed 's/^v//')
             MAJOR=$(echo "$BASE" | cut -d. -f1)
             MINOR=$(echo "$BASE" | cut -d. -f2)
@@ -49,34 +46,22 @@ jobs:
             NEXT_TAG="v${MAJOR}.${MINOR}.$((PATCH + 1))"
           fi
           echo "TAG=$NEXT_TAG" >> $GITHUB_OUTPUT
-
-      - name: Cache Godot & Export Templates
-        id: godot-cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            /usr/local/bin/godot
-            ~/.local/share/godot/export_templates/${{ env.GODOT_VERSION }}.stable
-          key: godot-${{ env.GODOT_VERSION }}-linux-x86_64
+          echo "Creating release version: $NEXT_TAG"
 
       - name: Install Godot & Export Templates
-        if: steps.godot-cache.outputs.cache-hit != 'true'
-        run: |
-          BASE_URL="https://github.com{{ env.GODOT_VERSION }}-stable"
-          wget -q "${BASE_URL}/Godot_v${{ env.GODOT_VERSION }}-stable_linux.x86_64.zip"
-          unzip -q "Godot_v${{ env.GODOT_VERSION }}-stable_linux.x86_64.zip"
-          sudo mv "Godot_v${{ env.GODOT_VERSION }}-stable_linux.x86_64" /usr/local/bin/godot
-          sudo chmod +x /usr/local/bin/godot
+        timeout-minutes: 10
+        uses: lihop/setup-godot@v3
+        with:
+          version: 4.7.2
+          export-templates: true
 
-          wget -q "${BASE_URL}/Godot_v${{ env.GODOT_VERSION }}-stable_export_templates.tpz"
-          mkdir -p ~/.local/share/godot/export_templates/${{ env.GODOT_VERSION }}.stable
-          unzip -q "Godot_v${{ env.GODOT_VERSION }}-stable_export_templates.tpz" -d /tmp/templates
-          mv /tmp/templates/templates/* ~/.local/share/godot/export_templates/${{ env.GODOT_VERSION }}.stable/
-          rm -rf Godot_v${{ env.GODOT_VERSION }}-stable* /tmp/templates
+      - name: Import Godot project
+        timeout-minutes: 10
+        run: godot --headless --path fortify --editor --quit
 
-      - name: Import & Export Demos
+      - name: Export Linux & Windows Demos
+        timeout-minutes: 15
         run: |
-          godot --headless --path fortify --editor --quit
           mkdir -p builds/linux builds/windows
           godot --headless --path fortify --export-release "Linux" ../builds/linux/fortify-demo.x86_64
           godot --headless --path fortify --export-release "Windows Desktop" ../builds/windows/fortify-demo.exe
@@ -95,4 +80,3 @@ jobs:
             fortify-linux-${{ steps.version.outputs.TAG }}.zip
             fortify-windows-${{ steps.version.outputs.TAG }}.zip
           generate_release_notes: true
-
