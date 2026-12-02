@@ -12,7 +12,7 @@ param(
     [switch]$Uninstall,
     [switch]$StartNow,
     [string]$TaskName = "FortifyIntegrityScheduler",
-    [string]$Config   = (Join-Path $PSScriptRoot "schedule.json")
+    [string]$Config   = ""   # empty = default (the project's user:// folder)
 )
 
 $ErrorActionPreference = "Stop"
@@ -33,8 +33,10 @@ $pythonw = (Get-Command pythonw.exe -ErrorAction Stop).Source
 $script  = Join-Path $PSScriptRoot "integrity_scheduler.py"
 if (-not (Test-Path $script)) { throw "Not found: $script" }
 
+$taskArgs  = "`"$script`""
+if ($Config) { $taskArgs += " --config `"$Config`"" }
 $action    = New-ScheduledTaskAction -Execute $pythonw `
-                 -Argument "`"$script`" --config `"$Config`"" `
+                 -Argument $taskArgs `
                  -WorkingDirectory $PSScriptRoot
 $trigger   = New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME"
 $principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Limited
@@ -51,7 +53,7 @@ Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger `
 Write-Host "Registered task '$TaskName' (runs at logon)."
 Write-Host "  python : $pythonw"
 Write-Host "  script : $script"
-Write-Host "  config : $Config"
+Write-Host "  config : $(if ($Config) { $Config } else { "(default: user:// integrity_schedule.json)" })"
 
 if ($StartNow) {
     Start-ScheduledTask -TaskName $TaskName

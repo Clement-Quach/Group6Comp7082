@@ -2,10 +2,11 @@ class_name IntegrityLogger
 extends RefCounted
 
 ## Writes the file-integrity log (separate from the team's GlobalLogger).
-## One file per day: res://Logs/integrity/integrity_YYYY-MM-DD.log
+## One file per day: user://Logs/integrity/integrity_YYYY-MM-DD.log
+## (user:// is writable in exported builds; res:// is not. Windows: %APPDATA%\Godot\app_userdata\<project name>\)
 ## Line format:  YYYY-MM-DD HH:MM:SS | EVENT | details
 
-const LOG_DIR := "res://Logs/integrity/"
+const LOG_DIR := "user://Logs/integrity/"
 
 static func default_log_path() -> String:
 	var d := Time.get_date_dict_from_system()

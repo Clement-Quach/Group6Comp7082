@@ -1,11 +1,11 @@
 # File Integrity Scheduler
 
-A stand-alone Python monitor. It reads `schedule.json` (written by the **Schedule** dialog in the
+A stand-alone Python monitor. It reads `integrity_schedule.json` (written by the **Schedule** dialog in the
 Godot dashboard), waits for the scheduled time, then runs the file-integrity check by launching
 Godot headless. It uses only the Python standard library.
 
 ```
-Godot dialog --writes--> schedule.json <--reads-- integrity_scheduler.py --launches--> godot --headless
+Godot dialog --writes--> user://integrity_schedule.json <--reads-- integrity_scheduler.py --launches--> godot --headless
                                                                                          headless_runner.gd
 ```
 
@@ -14,7 +14,8 @@ Godot dialog --writes--> schedule.json <--reads-- integrity_scheduler.py --launc
 |---|---|
 | `integrity_scheduler.py` | The monitor (run this) |
 | `schedule_logic.py` | Schedule parsing, matching, catch-up rule |
-| `schedule.json` | Settings from the Godot dialog |
+| `integrity_schedule.json` | Settings from the Godot dialog. Lives in the project's `user://` folder, **not** in this folder or in git. `scheduler_state.json` and `scheduler.lock` are created next to it. An old `scheduler/schedule.json` is copied there once automatically. |
+| `user_dir.py` | Finds the project's `user://` folder from outside Godot |
 | `scheduler_state.json` | Last-run time (auto-created) |
 | `install_task.ps1` | Registers the monitor with Windows Task Scheduler |
 | `test_*.py` | Unit tests: `python -m unittest` in this folder |
@@ -33,7 +34,7 @@ Godot dialog --writes--> schedule.json <--reads-- integrity_scheduler.py --launc
 ```powershell
 python integrity_scheduler.py                 # wait for the schedule
 python integrity_scheduler.py --run-now       # run one check right now, then exit (good for debugging)
-python integrity_scheduler.py --config D:\path\schedule.json --project D:\path\fortify
+python integrity_scheduler.py --config D:\path\integrity_schedule.json --project D:\path\fortify
 ```
 It can be started from any folder. Stop with Ctrl+C.
 
@@ -48,8 +49,10 @@ It can be started from any folder. Stop with Ctrl+C.
 ## Logs
 | Log | Written by | Location |
 |---|---|---|
-| Integrity results (VALID / TAMPERED / MISSING per file) | Godot | `Logs/integrity/integrity_YYYY-MM-DD.log`, or `log_file_path` from the dialog |
-| Monitor events (started, due, launched, exit code, errors) | Python | `Logs/integrity/scheduler.log` (rotates at 1 MB, keeps 3) |
+| Integrity results (VALID / TAMPERED / MISSING per file) | Godot | `user://Logs/integrity/integrity_YYYY-MM-DD.log` |
+| Monitor events (started, due, launched, exit code, errors) | Python | `user://Logs/integrity/scheduler.log` (rotates at 1 MB, keeps 3) |
+
+`user://` on Windows is `%APPDATA%\Godot\app_userdata\<project name>\` (here `fortify`). `user_dir.py` works it out for the Python side; override with the `FORTIFY_USER_DIR` environment variable.
 
 Godot exit codes: `0` all valid, `1` tampered/missing files found, `2` runner error.
 
@@ -75,7 +78,7 @@ If scripts are blocked: `powershell -ExecutionPolicy Bypass -File .\install_task
 6. **Settings:** untick "Stop the task if it runs longer than"; set "If the task is already running" to **Do not start a new instance**.
 
 ### Check it works
-- Task Scheduler -> right-click the task -> **Run**, then look at `Logs/integrity/scheduler.log`
+- Task Scheduler -> right-click the task -> **Run**, then look at `user://Logs/integrity/scheduler.log`
   for `Scheduler started` and `Schedule loaded`.
 - Test end to end: set the dialog time 2-3 minutes ahead, Save, and wait. The scheduler log shows
   `Schedule due` and `Integrity check finished`; the integrity log shows the file results.
@@ -83,7 +86,7 @@ If scripts are blocked: `powershell -ExecutionPolicy Bypass -File .\install_task
 ### Troubleshooting
 | Symptom | Cause |
 |---|---|
-| `Godot executable not found` | Wrong path in the dialog |
+| `Godot executable not found` | Path set in the dialog (or GODOT_PATH) is wrong and auto-detect found nothing; clear the dialog field to auto-detect |
 | `Not a Godot project folder` | Pass `--project <folder with project.godot>` |
 | `Another integrity scheduler is already running` | A monitor is already active (check Task Manager for `pythonw.exe`) |
 | Nothing logged at the scheduled time | Monitor not running, check `integrity_check_enabled`, month/day selection, and the time format `HH:MM` |

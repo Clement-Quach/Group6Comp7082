@@ -100,14 +100,12 @@ class MonitorTests(unittest.TestCase):
 
 class CommandTests(unittest.TestCase):
     def test_build_command(self):
-        s = sl.parse_schedule({"godot_executable_path": "C:/G/godot_console.exe", "log_file_path": "C:/L/x.log"})
+        s = sl.parse_schedule({"godot_executable_path": "C:/G/godot_console.exe", "log_file_path": "C:/L/old.log"})
         cmd = isch.build_command(s, Path("C:/proj"))
         self.assertEqual(cmd[0], "C:/G/godot_console.exe")
         self.assertIn("--headless", cmd)
         self.assertEqual(cmd[cmd.index("--script") + 1], isch.RUNNER_SCRIPT)
-        self.assertEqual(cmd[cmd.index("--") + 1:], ["--trigger", "scheduled", "--log", "C:/L/x.log"])
-        s2 = sl.parse_schedule({"godot_executable_path": "g"})
-        self.assertNotIn("--log", isch.build_command(s2, Path("p")))
+        self.assertEqual(cmd[cmd.index("--") + 1:], ["--trigger", "scheduled"])   # an old log_file_path is ignored
 
     def test_missing_exe_returns_none(self):
         s = sl.parse_schedule({"godot_executable_path": "Z:/nope/godot.exe"})

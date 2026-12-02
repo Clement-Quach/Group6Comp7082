@@ -68,6 +68,7 @@ func _ready() -> void:
 	# Create the schedule dialog
 	schedule_dialog = ScheduleDialogScene.instantiate()
 	add_child(schedule_dialog)
+	schedule_dialog.scheduler_status.connect(_on_scheduler_status)
 
 	# Initialize the Tree
 	_setup_tree()
@@ -233,6 +234,19 @@ func _add_tree_row(file_name: String, status: String, hash_val: String, text_col
 	# Color the row for better UX
 	for i in range(3):
 		child_item.set_custom_color(i, text_color)
+
+func _on_scheduler_status(status: int, message: String) -> void:
+	var label := "RUNNING"
+	var color := Color.CYAN
+	match status:
+		0: label = "SCHEDULER RUNNING"   # already running
+		1:
+			label = "SCHEDULER STARTED"
+			color = Color.YELLOW   # not green: green is reserved for VALID verification results
+		_:
+			label = "SCHEDULER ERROR"
+			color = Color.ORANGE
+	_add_tree_row("SCHEDULE", label, message, color)
 
 func _on_btn_schedule_pressed() -> void:
 	schedule_dialog.popup_centered()
