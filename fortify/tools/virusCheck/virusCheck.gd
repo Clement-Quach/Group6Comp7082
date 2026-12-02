@@ -66,7 +66,7 @@ func checkVirus(filepaths: PackedStringArray) -> String:
 				if quarantine != null:
 					quarantine_result = quarantine.lock_file(path)
 				if quarantine_result == OK:
-					item_lines.append("Quarantine: succeeded")
+					item_lines.append("Quarantine: succeeded \n")
 				else:
 					var quarantine_reason := "quarantine tool is unavailable" if quarantine == null else error_string(quarantine_result)
 					item_lines.append("Quarantine: failed — %s (code %d)" % [quarantine_reason, quarantine_result])
