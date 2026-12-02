@@ -11,9 +11,9 @@
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_60n8q"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_87aaj"]
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uj3cd"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_87aaj"]
 
 [node name="FileIntegrityDashboard" type="Node2D" unique_id=1622237805]
 script = ExtResource("1_nr1vn")
@@ -71,16 +71,9 @@ layout_mode = 2
 theme_override_styles/hover = SubResource("StyleBoxFlat_60n8q")
 text = "Schedule"
 
-[node name="BtnSyncDatabase" type="Button" parent="VBoxContainer/ActionToolbar" unique_id=2017845762]
+[node name="MenuButton" type="MenuButton" parent="VBoxContainer/ActionToolbar" unique_id=643868178]
 layout_mode = 2
-theme_override_styles/hover = SubResource("StyleBoxFlat_87aaj")
-text = "SyncDB"
-
-[node name="BtnSelectTarget" type="Button" parent="VBoxContainer/ActionToolbar" unique_id=81655136]
-layout_mode = 2
-theme_override_styles/hover = SubResource("StyleBoxFlat_uj3cd")
-text = "Slect Target
-"
+text = "More..."
 
 [node name="VerificationResultsTree" type="Tree" parent="VBoxContainer" unique_id=212109674]
 layout_mode = 2
