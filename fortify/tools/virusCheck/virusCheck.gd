@@ -3,7 +3,7 @@ class_name virusCheckTool
 
 @onready var toolMain:tool_main = $".."
 @export var database:virusDB
-@export var quarantine:virusQuarantineTool
+@export var quarantine:VirusQuarantineTool
 var suspicionDetector := SuspiciousStringDetector.new()
 var entropyDetector:= EntropyChecker.new()
 
@@ -34,7 +34,7 @@ func checkVirus(filepaths: PackedStringArray) -> String:
 			details.append("NOT SCANNED — virus database is unavailable\nPath: %s" % path)
 			continue
 
-		var file_hash := hash_file(path)
+		var file_hash:String = ToolMain.hash_file(path)
 		var res := database.classify(file_hash)
 		var suspicion_result := suspicionDetector.scan_file(path)
 		var entropy_result := entropyDetector.analyze_file(path)
@@ -64,7 +64,7 @@ func checkVirus(filepaths: PackedStringArray) -> String:
 				item_lines.append("Source: %s" % source)
 				var quarantine_result := ERR_UNCONFIGURED
 				if quarantine != null:
-					quarantine_result = quarantine.lockFile(path)
+					quarantine_result = quarantine.lock_file(path)
 				if quarantine_result == OK:
 					item_lines.append("Quarantine: succeeded")
 				else:
@@ -172,65 +172,3 @@ func _collect_file_paths(directory: String, paths: PackedStringArray, folders_no
 		else:
 			paths.append(full_path)
 	dir.list_dir_end()
-
-## TODO: remove this function once hash function location gets sorted out
-func addFileAsVirus(filepath: String) -> void:
-	if database == null:
-		toolMain.printToTerminal("Could not add this file: the signature database is unavailable.\n")
-		return
-	if not FileAccess.file_exists(filepath):
-		toolMain.printToTerminal("Could not add this file: it could not be found.\nFile: %s\n" % filepath)
-		return
-	var hash := hash_file(filepath)
-	if hash == "0":
-		toolMain.printToTerminal("Could not add this file: empty files cannot be used as threat signatures.\nFile: %s\n" % filepath)
-		return
-
-	match database.add_user_hash(hash, "UserAdded." + filepath.get_file()):
-		OK:
-			toolMain.printToTerminal("Threat signature added\nFuture scans will match this file against your signatures.\nFile: %s\n" % filepath)
-		ERR_ALREADY_EXISTS:
-			toolMain.printToTerminal("This file is already in your threat signatures.\nFile: %s\n" % filepath)
-		var err:
-			toolMain.printToTerminal("Could not add the threat signature.\nFile: %s\nTechnical detail: %s (code %d)\n" % [filepath, error_string(err), err])
-
-
-## Mark a file as safe, even if the official database says otherwise.
-func whitelistFile(filepath: String) -> void:
-	if database == null:
-		toolMain.printToTerminal("Could not trust this file: the signature database is unavailable.\n")
-		return
-	if not FileAccess.file_exists(filepath):
-		toolMain.printToTerminal("Could not trust this file: it could not be found.\nFile: %s\n" % filepath)
-		return
-	var hash := hash_file(filepath)
-	if hash == "0":
-		toolMain.printToTerminal("Could not trust this file: empty files cannot be added to the trusted list.\nFile: %s\n" % filepath)
-		return
-
-	match database.add_whitelist_hash(hash, "Whitelisted." + filepath.get_file()):
-		OK:
-			toolMain.printToTerminal("File added to your trusted list\nFuture scans will mark it as trusted.\nFile: %s\n" % filepath)
-		ERR_ALREADY_EXISTS:
-			toolMain.printToTerminal("This file is already on your trusted list.\nFile: %s\n" % filepath)
-		var err:
-			toolMain.printToTerminal("Could not add the file to your trusted list.\nFile: %s\nTechnical detail: %s (code %d)\n" % [filepath, error_string(err), err])
-
-func removeUserHash(hex: String) -> bool:
-	return database.remove_user_hash(hex)
-
-
-func removeWhitelistHash(hex: String) -> bool:
-	return database.remove_whitelist_hash(hex)
-
-
-func hash_file(path: String) -> String:
-	var data = FileAccess.get_file_as_bytes(path)
-
-	var ctx = HashingContext.new()
-	ctx.start(HashingContext.HASH_SHA256)
-	if data.size() == 0:
-		return "0"
-	ctx.update(data)
-
-	return ctx.finish().hex_encode()

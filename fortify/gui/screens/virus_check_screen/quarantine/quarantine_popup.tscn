@@ -1,0 +1,57 @@
+[gd_scene format=3 uid="uid://7gi1ocmckmoj"]
+
+[ext_resource type="Script" uid="uid://g5o2d1had1hb" path="res://gui/screens/virus_check_screen/quarantine/quarantine_popup.gd" id="1_r3gib"]
+[ext_resource type="Theme" uid="uid://niwv3juw0yu4" path="res://gui/styleboxes/screen/screen_theme.tres" id="2_ig3ml"]
+[ext_resource type="PackedScene" uid="uid://dv7xmljmpnyba" path="res://gui/parts/ui_panel/ui_panel.tscn" id="3_ig3ml"]
+[ext_resource type="Script" uid="uid://dxan8827kk7pi" path="res://gui/screens/virus_check_screen/quarantine/quarantine_controller.gd" id="4_ig3ml"]
+[ext_resource type="Texture2D" uid="uid://ltt3y2x7wvbe" path="res://assets/icons/delete.svg" id="5_gyarb"]
+[ext_resource type="Texture2D" uid="uid://cnbm8p12owbs" path="res://assets/icons/whitelist.svg" id="6_sro3s"]
+[ext_resource type="Texture2D" uid="uid://boe5h62m66tg" path="res://assets/icons/unlock.svg" id="7_nm02a"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_bkl7g"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gyarb"]
+content_margin_left = 20.0
+content_margin_top = 20.0
+content_margin_right = 20.0
+content_margin_bottom = 20.0
+bg_color = Color(0.11372549, 0.11372549, 0.11372549, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[node name="QuarantinePopup" type="PanelContainer" unique_id=1877899369 node_paths=PackedStringArray("_controller")]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("2_ig3ml")
+theme_type_variation = &"PopupScreen"
+theme_override_styles/panel = SubResource("StyleBoxEmpty_bkl7g")
+script = ExtResource("1_r3gib")
+_controller = NodePath("UIPanel/Layout/BodyContainer/QuarantineController")
+metadata/_custom_type_script = "uid://bmnx55m1087re"
+
+[node name="UIPanel" parent="." unique_id=927202797 instance=ExtResource("3_ig3ml")]
+layout_mode = 2
+theme_type_variation = &"PopupUIPanel"
+theme_override_styles/panel = SubResource("StyleBoxFlat_gyarb")
+title = "Quarantine"
+navigate_location = ""
+
+[node name="Layout" parent="UIPanel" index="0" unique_id=2089417713]
+theme_override_constants/separation = 10
+
+[node name="TitleLabel" parent="UIPanel/Layout/HeaderBar/HeaderRow" parent_id_path=PackedInt32Array(927202797, 1605121283) index="0" unique_id=1816515254]
+theme_override_font_sizes/font_size = 32
+text = "Quarantine"
+
+[node name="QuarantineController" type="Node" parent="UIPanel/Layout/BodyContainer" parent_id_path=PackedInt32Array(927202797, 106130896) index="0" unique_id=1022327823 node_paths=PackedStringArray("panel")]
+script = ExtResource("4_ig3ml")
+panel = NodePath("../../..")
+icon_unlock = ExtResource("7_nm02a")
+icon_whitelist = ExtResource("6_sro3s")
+icon_delete = ExtResource("5_gyarb")
+metadata/_custom_type_script = "uid://dxan8827kk7pi"
+
+[editable path="UIPanel"]

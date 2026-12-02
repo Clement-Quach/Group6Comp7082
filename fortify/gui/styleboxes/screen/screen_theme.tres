@@ -3,17 +3,13 @@
 [ext_resource type="StyleBox" uid="uid://7dsih1xnam6t" path="res://gui/styleboxes/screen/screen_hover_btn_style_box_flat.tres" id="1_fjfgs"]
 [ext_resource type="StyleBox" uid="uid://c4qio3npn010h" path="res://gui/styleboxes/screen/screen_btn_style_box_flat.tres" id="2_hcpe5"]
 [ext_resource type="StyleBox" uid="uid://baqq7axgjy1m3" path="res://gui/styleboxes/screen/screen_backgroud.tres" id="3_qgqmq"]
-[ext_resource type="StyleBox" uid="uid://b7xu86lm7efoq" path="res://gui/styleboxes/screen/screen_panel_container.tres" id="4_3hoy8"]
-[ext_resource type="StyleBox" uid="uid://b517ufat2q6n7" path="res://gui/styleboxes/screen/screen_panel_header.tres" id="5_kmuob"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_bkl7g"]
 
 [resource]
 Button/colors/font_color = Color(1, 1, 1, 1)
 Button/styles/hover = ExtResource("1_fjfgs")
 Button/styles/normal = ExtResource("2_hcpe5")
+PopupScreen/base_type = &"ScreenBase"
+PopupScreen/styles/panel = SubResource("StyleBoxEmpty_bkl7g")
 ScreenBase/styles/panel = ExtResource("3_qgqmq")
-UIPanel/styles/panel = ExtResource("4_3hoy8")
-UIPanelHeader/constants/header_min_height = 30
-UIPanelHeader/constants/header_separation = 12
-UIPanelHeader/constants/separation = 10
-UIPanelHeader/font_sizes/title_font_size = 15
-UIPanelHeader/styles/header_panel = ExtResource("5_kmuob")

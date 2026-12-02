@@ -3,10 +3,31 @@
 [ext_resource type="Theme" uid="uid://niwv3juw0yu4" path="res://gui/styleboxes/screen/screen_theme.tres" id="1_usnpw"]
 [ext_resource type="StyleBox" uid="uid://baqq7axgjy1m3" path="res://gui/styleboxes/screen/screen_backgroud.tres" id="2_sx8a0"]
 [ext_resource type="Script" uid="uid://bmnx55m1087re" path="res://gui/screens/screen_base.gd" id="2_xgp3o"]
-[ext_resource type="StyleBox" uid="uid://b7xu86lm7efoq" path="res://gui/styleboxes/screen/screen_panel_container.tres" id="3_sx8a0"]
-[ext_resource type="Script" uid="uid://c2ogya4vuhqy1" path="res://gui/parts/ui_panel_header.gd" id="4_hb60q"]
-[ext_resource type="Script" uid="uid://b2tw4w2w6gwl5" path="res://gui/screens/metrics_screen/usagePanel.gd" id="5_y7oyy"]
-[ext_resource type="Script" uid="uid://dtpnsr6djihkd" path="res://gui/screens/metrics_screen/anomalyPanel.gd" id="6_wlrg7"]
+[ext_resource type="PackedScene" uid="uid://dv7xmljmpnyba" path="res://gui/parts/ui_panel/ui_panel.tscn" id="4_usnpw"]
+[ext_resource type="Script" uid="uid://b2tw4w2w6gwl5" path="res://gui/screens/metrics_screen/usage_panel.gd" id="5_y7oyy"]
+[ext_resource type="Script" uid="uid://dtpnsr6djihkd" path="res://gui/screens/metrics_screen/anomaly_panel.gd" id="6_wlrg7"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_usnpw"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.11372549, 0.11372549, 0.11372549, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xgp3o"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.11372549, 0.11372549, 0.11372549, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
 
 [node name="ScreenBase2" type="PanelContainer" unique_id=2128346782]
 anchors_preset = 15
@@ -23,50 +44,57 @@ metadata/_custom_type_script = "uid://bmnx55m1087re"
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="PanelContainer2" type="PanelContainer" parent="VBoxContainer" unique_id=1348748194]
+[node name="UIPanel" parent="VBoxContainer" unique_id=927202797 instance=ExtResource("4_usnpw")]
 layout_mode = 2
-size_flags_vertical = 3
-theme_override_styles/panel = ExtResource("3_sx8a0")
-
-[node name="UIPanelHeader" type="VBoxContainer" parent="VBoxContainer/PanelContainer2" unique_id=83528653]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-theme_override_constants/separation = 10
-script = ExtResource("4_hb60q")
+theme_override_styles/panel = SubResource("StyleBoxFlat_usnpw")
 title = "Resource Usage"
-title_font_size_override = 15
-header_separation_override = 12
-metadata/_custom_type_script = "uid://c2ogya4vuhqy1"
+navigate_location = ""
 
-[node name="UsagePanel" type="VBoxContainer" parent="VBoxContainer/PanelContainer2/UIPanelHeader" unique_id=1215541468]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-theme_override_constants/separation = 4
-script = ExtResource("5_y7oyy")
-
-[node name="UIPanel" type="PanelContainer" parent="VBoxContainer" unique_id=922207116]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-theme_override_styles/panel = ExtResource("3_sx8a0")
-metadata/_custom_type_script = "uid://bpgpjutm11pum"
-
-[node name="UIPanelHeader" type="VBoxContainer" parent="VBoxContainer/UIPanel" unique_id=1431513453]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
+[node name="Layout" parent="VBoxContainer/UIPanel" index="0" unique_id=2089417713]
 theme_override_constants/separation = 10
-script = ExtResource("4_hb60q")
-title = "Anomaly Monitor"
-title_font_size_override = 15
-header_separation_override = 12
-metadata/_custom_type_script = "uid://c2ogya4vuhqy1"
 
-[node name="AnomalyPanel" type="VBoxContainer" parent="VBoxContainer/UIPanel/UIPanelHeader" unique_id=1757611553]
+[node name="TitleLabel" parent="VBoxContainer/UIPanel/Layout/HeaderBar/HeaderRow" parent_id_path=PackedInt32Array(927202797, 1605121283) index="0" unique_id=1816515254]
+text = "Resource Usage"
+
+[node name="HeaderLeft" parent="VBoxContainer/UIPanel/Layout/HeaderBar/HeaderRow" parent_id_path=PackedInt32Array(927202797, 1605121283) index="1" unique_id=983078243]
+size_flags_horizontal = 0
+
+[node name="BodyContainer" parent="VBoxContainer/UIPanel/Layout" index="1" unique_id=106130896]
+size_flags_horizontal = 3
+
+[node name="UsagePanel" type="Control" parent="VBoxContainer/UIPanel/Layout/BodyContainer" index="0" unique_id=101230841]
+custom_minimum_size = Vector2(0, 140)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-theme_override_constants/separation = 4
+script = ExtResource("5_y7oyy")
+metadata/_custom_type_script = "uid://b2tw4w2w6gwl5"
+
+[node name="UIPanel2" parent="VBoxContainer" unique_id=552900965 instance=ExtResource("4_usnpw")]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_xgp3o")
+title = "Anomaly Monitor"
+navigate_location = ""
+
+[node name="Layout" parent="VBoxContainer/UIPanel2" index="0" unique_id=2089417713]
+theme_override_constants/separation = 10
+
+[node name="TitleLabel" parent="VBoxContainer/UIPanel2/Layout/HeaderBar/HeaderRow" parent_id_path=PackedInt32Array(552900965, 1605121283) index="0" unique_id=1816515254]
+text = "Anomaly Monitor"
+
+[node name="HeaderLeft" parent="VBoxContainer/UIPanel2/Layout/HeaderBar/HeaderRow" parent_id_path=PackedInt32Array(552900965, 1605121283) index="1" unique_id=983078243]
+size_flags_horizontal = 0
+
+[node name="BodyContainer" parent="VBoxContainer/UIPanel2/Layout" index="1" unique_id=106130896]
+size_flags_horizontal = 3
+
+[node name="AnomalyPanel" type="VBoxContainer" parent="VBoxContainer/UIPanel2/Layout/BodyContainer" index="0" unique_id=1208740588]
+custom_minimum_size = Vector2(0, 140)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 script = ExtResource("6_wlrg7")
+metadata/_custom_type_script = "uid://dtpnsr6djihkd"
+
+[editable path="VBoxContainer/UIPanel"]
+[editable path="VBoxContainer/UIPanel2"]

@@ -1,0 +1,7 @@
+[gd_resource type="StyleBoxFlat" format=3 uid="uid://b517ufat2q6n7"]
+
+[resource]
+bg_color = Color(1, 0, 0, 0)
+draw_center = false
+border_width_bottom = 2
+border_blend = true

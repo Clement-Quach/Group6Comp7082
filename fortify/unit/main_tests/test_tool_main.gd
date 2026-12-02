@@ -99,7 +99,6 @@ class FakeVirusCheck:
 	extends virusCheckTool
 	var checked_file_sets: Array = []
 	var checked_directories: Array[String] = []
-	var added_files: Array[String] = []
 
 	func checkVirus(paths: PackedStringArray) -> String:
 		checked_file_sets.append(paths.duplicate())
@@ -109,15 +108,15 @@ class FakeVirusCheck:
 		checked_directories.append(path)
 		return "directory scan result"
 
-	func addFileAsVirus(path: String) -> void:
-		added_files.append(path)
-
 
 class FakeVirusDatabase:
 	extends virusDB
 	var update_result: Dictionary = {"error": OK, "message": "Definitions ready"}
 	var last_host: Node
 	var last_force := true
+	var added_user_hashes: Array = []
+	var added_whitelist_hashes: Array = []
+	var next_add_error: Error = OK
 
 	func update_official(host: Node, force: bool = false) -> Dictionary:
 		last_host = host
@@ -125,20 +124,35 @@ class FakeVirusDatabase:
 		await get_tree().process_frame
 		return update_result
 
+	func add_user_hash(hex: String, sig_name: String = "UserAdded") -> Error:
+		added_user_hashes.append({"hex": hex, "name": sig_name})
+		return next_add_error
+
+	func add_whitelist_hash(hex: String, sig_name: String = "Whitelisted") -> Error:
+		added_whitelist_hashes.append({"hex": hex, "name": sig_name})
+		return next_add_error
+
 
 class FakeQuarantine:
-	extends virusQuarantineTool
-	var locked_files: Array[String] = []
-	var restored_files: Array[String] = []
+	extends VirusQuarantineTool
+	var locked_files: Array = []
 
-	func lockFile(path: String) -> Error:
-		locked_files.append(path)
+	func lock_file(path: String, reason: String = "") -> Error:
+		locked_files.append({"path": path, "reason": reason})
 		return OK
 
-	func unlockFile(path: String) -> Error:
-		restored_files.append(path)
-		return OK
+class FakeMetricsTool:
+	extends PerformanceMetrics
+	var accept_calls := 0
+	var unavailable_flag := false
 
+	func is_unavailable() -> bool:
+		return unavailable_flag
+
+	func accept_current_as_normal() -> void:
+		accept_calls += 1
+		status = {"state": "ok"}
+		updated.emit("status", OK)
 
 var _host: Node
 var _main: tool_main
@@ -151,6 +165,7 @@ var _network: FakeNetworkScanner
 var _virus_check: FakeVirusCheck
 var _database: FakeVirusDatabase
 var _quarantine: FakeQuarantine
+var _metrics: FakeMetricsTool
 
 
 func before_each() -> void:
@@ -175,6 +190,7 @@ func before_each() -> void:
 	_virus_check = FakeVirusCheck.new()
 	_database = FakeVirusDatabase.new()
 	_quarantine = FakeQuarantine.new()
+	_metrics = FakeMetricsTool.new()
 	for dependency in [_ai, _backup, _encryptor, _network, _virus_check, _database, _quarantine]:
 		_main.add_child(dependency)
 
@@ -185,6 +201,7 @@ func before_each() -> void:
 	_main.virusCheck = _virus_check
 	_main.virusDatabase = _database
 	_main.virusQuarantine = _quarantine
+	_main.metricsTool = _metrics
 
 	# Put Nodes in the scene tree so @onready bindings and UITerminal._ready() run.
 	add_child(_host)
@@ -235,14 +252,23 @@ func test_check_directory_scans_selected_directory_and_prints_results() -> void:
 	assert_true(_terminal.text.ends_with("directory scan result"))
 
 
-func test_add_file_as_virus_forwards_selected_file() -> void:
+func test_add_file_as_virus_and_exception_forward_hash_to_database() -> void:
+	_database.next_add_error = OK
 	_select_file(SAMPLE_FILE)
+	var expected_hash := _main.hash_file(SAMPLE_FILE)
 
-	await _main.addFileAsVirus()
-
+	var virus_err: Error = await _main.addFileAsVirus()
+	assert_eq(virus_err, OK)
 	assert_eq(_dialog.last_mode, FileDialog.FILE_MODE_OPEN_FILE)
 	assert_eq(_dialog.last_filters, [""])
-	assert_eq(_virus_check.added_files, [SAMPLE_FILE])
+	assert_eq(_database.added_user_hashes.size(), 1)
+	assert_eq(_database.added_user_hashes[0]["hex"], expected_hash)
+
+	_select_file(SAMPLE_FILE)
+	var exc_err: Error = await _main.addFileAsException()
+	assert_eq(exc_err, OK)
+	assert_eq(_database.added_whitelist_hashes.size(), 1)
+	assert_eq(_database.added_whitelist_hashes[0]["hex"], expected_hash)
 
 
 func test_update_definitions_calls_database_and_reports_success_or_error() -> void:
@@ -257,15 +283,11 @@ func test_update_definitions_calls_database_and_reports_success_or_error() -> vo
 	assert_true(_terminal.text.ends_with("database update failed: offline\n"))
 
 
-func test_lock_and_restore_file_forward_selected_paths() -> void:
+func test_lock_file_forwards_selected_path_to_quarantine() -> void:
 	_select_file(SAMPLE_FILE)
 	await _main.lockFile()
-	assert_eq(_quarantine.locked_files, [SAMPLE_FILE])
-
-	_select_file("res://tests/sample.txt.quarantine")
-	await _main.restoreFile()
-	assert_eq(_quarantine.restored_files, ["res://tests/sample.txt.quarantine"])
-	assert_eq(_dialog.last_filters, ["*.quarantine"])
+	assert_eq(_quarantine.locked_files.size(), 1)
+	assert_eq(_quarantine.locked_files[0]["path"], SAMPLE_FILE)
 
 
 func test_ask_ai_ignores_blank_prompt_and_displays_answer() -> void:
@@ -351,15 +373,44 @@ func test_encryption_commands_forward_paths_passwords_and_output_names() -> void
 		"method": "decrypt", "path": SAMPLE_ENCRYPTED, "password": "secret", "output": ""
 	})
 
+func test_metrics_wrappers_forward_status_samples_and_signals() -> void:
+	var received: Array = []
+	var cb := func(channel: String, err: Error) -> void:
+		received.append({"channel": channel, "err": err})
+
+	_main.connectMetricsUpdated(cb)
+	_metrics.short_samples = [{"cpu": 12.0, "ram": 40.0}]
+	_metrics.long_samples = [{"cpu": 12.0, "ram": 40.0}]
+	_metrics.status = {"state": "suspicious"}
+	_metrics.unavailable_flag = false
+
+	assert_eq(_main.getShortMetricSamples().size(), 1)
+	assert_eq(_main.getLongMetricSamples().size(), 1)
+	assert_eq(_main.getMetricStatus().get("state"), "suspicious")
+	assert_false(_main.isMetricsUnavailable())
+
+	_main.acceptMetricsAsNormal()
+	assert_eq(_metrics.accept_calls, 1)
+	assert_eq(_main.getMetricStatus().get("state"), "ok")
+	assert_eq(received.size(), 1)
+	assert_eq(received[0]["channel"], "status")
+	assert_eq(received[0]["err"], OK)
+
+	_metrics.unavailable_flag = true
+	assert_true(_main.isMetricsUnavailable())
+
+	_main.disconnectMetricsUpdated(cb)
+	_metrics.updated.emit("short", OK)
+	assert_eq(received.size(), 1)
 
 func test_cancelled_dialogs_skip_work() -> void:
 	_dialog.next_result = {"cancelled": true}
 
 	await _main.checkForVirus()
 	await _main.checkDirForVirus()
-	await _main.addFileAsVirus()
+	var virus_err: Error = await _main.addFileAsVirus()
+	var exc_err: Error = await _main.addFileAsException()
 	await _main.lockFile()
-	await _main.restoreFile()
 	await _main.compressFile()
 	await _main.decompressFile()
 	await _main.unpackFile()
@@ -368,11 +419,13 @@ func test_cancelled_dialogs_skip_work() -> void:
 	await _main.encrypt_in_place("secret")
 	await _main.decrypt_in_place("secret")
 
+	assert_eq(virus_err, ERR_SKIP)
+	assert_eq(exc_err, ERR_SKIP)
 	assert_true(_virus_check.checked_file_sets.is_empty())
 	assert_true(_virus_check.checked_directories.is_empty())
-	assert_true(_virus_check.added_files.is_empty())
+	assert_true(_database.added_user_hashes.is_empty())
+	assert_true(_database.added_whitelist_hashes.is_empty())
 	assert_true(_quarantine.locked_files.is_empty())
-	assert_true(_quarantine.restored_files.is_empty())
 	assert_true(_backup.calls.is_empty())
 	assert_true(_encryptor.calls.is_empty())
 	assert_true(_terminal.text.ends_with("file backup cancelled"))
