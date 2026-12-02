@@ -12,7 +12,7 @@ signal terminal_printed(text: String)
 @export var metricsTool: PerformanceMetrics
 @export var virusCheck: virusCheckTool
 @export var virusDatabase: virusDB
-@export var virusQuarantine: virusQuarantineTool
+@export var virusQuarantine: VirusQuarantineTool
 
 
 
@@ -94,25 +94,26 @@ func restoreFile() -> void:
 #VIRUS QUARANTINE SECTION END ============================
 
 #PERFORMANCE METRICS SECTION START ============================
-func subscribeToMetrics(
-		on_short: Callable = Callable(),
-		on_hour: Callable = Callable(),
-		on_status: Callable = Callable()
-) -> int:
-	return metricsTool.subscribe(on_short, on_hour, on_status)
+func isMetricsUnavailable() -> bool:
+	return metricsTool.is_unavailable()
 
-func unsubscribeFromMetrics(sub_id: int) -> void:
-	return metricsTool.unsubscribe(sub_id)
+func connectMetricsUpdated(cb: Callable) -> void:
+	if not metricsTool.updated.is_connected(cb):
+		metricsTool.updated.connect(cb)
+
+func disconnectMetricsUpdated(cb: Callable) -> void:
+	if metricsTool.updated.is_connected(cb):
+		metricsTool.updated.disconnect(cb)
 
 func acceptMetricsAsNormal() -> void:
-	return metricsTool.accept_current_as_normal()
+		metricsTool.accept_current_as_normal()
 
 func getShortMetricSamples() -> Array[Dictionary]:
 	return metricsTool.short_samples
 
 func getLongMetricSamples() -> Array[Dictionary]:
 	return metricsTool.long_samples
-	
+
 func getMetricStatus() -> Dictionary:
 	return metricsTool.status
 #PERFORMANCE METRICS SECTION END ============================

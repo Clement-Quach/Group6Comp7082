@@ -1,8 +1,6 @@
 @tool
 extends Control
 class_name UsageGraph
-## CPU / RAM line graph with quartered gridlines, start/end timestamps,
-## hover callouts (including timestamp), optional reference markers, and click-to-select.
 
 signal hovered(index: int)
 signal clicked(index: int)
@@ -17,13 +15,16 @@ const WARN_COLOR := Color(0.95, 0.78, 0.25)
 const FONT_SIZE := 10
 const LABEL_MIN_GAP := 12.0
 
-@export var max_points := 60 ## unused (samples always span the full width); kept for compatibility
+@export var max_points := 60
 @export var y_max := 100.0
 @export var left_margin := 32.0
 @export var top_margin := 6.0
 @export var right_margin := 8.0
 @export var bottom_margin := 6.0
-@export var selectable := false
+@export var selectable := false:
+	set(v):
+		selectable = v
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if selectable else Control.CURSOR_ARROW
 
 var _times := PackedFloat64Array()
 var _cpu := PackedFloat32Array()
@@ -32,11 +33,16 @@ var _cpu_col := CPU_COLOR
 var _ram_col := RAM_COLOR
 var _hover := -1
 var _selected := -1
-var _markers: Array = [] ## {value: float, color: Color, text: String, style: MarkerStyle}
+var _markers: Array = []
 
 
-static func format_clock(local_unix: float) -> String:
-	var d := Time.get_datetime_dict_from_unix_time(int(local_unix))
+static func _local_offset_seconds() -> int:
+	return int(Time.get_time_zone_from_system().get("bias", 0)) * 60
+
+
+static func format_clock(unix_sec: float) -> String:
+	var local_unix := int(unix_sec) + _local_offset_seconds()
+	var d := Time.get_datetime_dict_from_unix_time(local_unix)
 	return "%02d:%02d:%02d" % [d["hour"], d["minute"], d["second"]]
 
 
@@ -46,7 +52,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	_update_cursor()
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if selectable else Control.CURSOR_ARROW
 	if Engine.is_editor_hint() and _cpu.is_empty():
 		_seed_editor_preview()
 
@@ -68,21 +74,13 @@ func _seed_editor_preview() -> void:
 		ram[i] = clampf(52.0 + 10.0 * cos(t * TAU * 0.75) + 4.0 * sin(t * TAU * 2.0), 10.0, 95.0)
 
 	set_data(times, cpu, ram)
-	set_markers([
-		{"value": 80.0, "color": WARN_COLOR, "text": "80%", "style": MarkerStyle.DASHED},
-	])
+	set_markers([{"value": 80.0, "color": WARN_COLOR, "text": "80%", "style": MarkerStyle.DASHED}])
 
 
 func set_selectable(enabled: bool) -> void:
 	selectable = enabled
-	_update_cursor()
 
 
-func _update_cursor() -> void:
-	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if selectable else Control.CURSOR_ARROW
-
-
-## index 0 = CPU series, index 1 = RAM series.
 func set_series(index: int, values: PackedFloat32Array, color: Color) -> void:
 	if index == 0:
 		_cpu = values
@@ -93,17 +91,14 @@ func set_series(index: int, values: PackedFloat32Array, color: Color) -> void:
 	else:
 		push_warning("UsageGraph supports two series (0 = CPU, 1 = RAM)")
 		return
-	_clamp_indices()
-	queue_redraw()
+	_clamp_and_redraw()
 
 
-## Sets both series plus timestamps (already shifted to local clock time) for the time axis.
 func set_data(times: PackedFloat64Array, cpu: PackedFloat32Array, ram: PackedFloat32Array) -> void:
 	_times = times
 	_cpu = cpu
 	_ram = ram
-	_clamp_indices()
-	queue_redraw()
+	_clamp_and_redraw()
 
 
 func set_samples(samples: Array) -> void:
@@ -130,22 +125,26 @@ func set_markers(markers: Array) -> void:
 
 
 func set_selected(index: int) -> void:
-	if index == _selected:
-		return
-	_selected = index
-	queue_redraw()
+	if index != _selected:
+		_selected = index
+		queue_redraw()
 
 
-func _clamp_indices() -> void:
+func _clamp_and_redraw() -> void:
 	if _hover >= _cpu.size():
 		_hover = -1
 	if _selected >= _cpu.size():
 		_selected = -1
+	queue_redraw()
 
 
 func _plot_rect() -> Rect2:
-	return Rect2(left_margin, top_margin,
-			maxf(1.0, size.x - left_margin - right_margin), maxf(1.0, size.y - top_margin - bottom_margin))
+	return Rect2(
+		left_margin,
+		top_margin,
+		maxf(1.0, size.x - left_margin - right_margin),
+		maxf(1.0, size.y - top_margin - bottom_margin)
+	)
 
 
 func _x_at(i: int, r: Rect2) -> float:
@@ -154,14 +153,6 @@ func _x_at(i: int, r: Rect2) -> float:
 
 func _y_at(v: float, r: Rect2) -> float:
 	return r.position.y + r.size.y * (1.0 - clampf(v / y_max, 0.0, 1.0))
-
-
-func _draw_under(_font: Font, _r: Rect2) -> void:
-	pass
-
-
-func _draw_over(_font: Font, _r: Rect2) -> void:
-	pass
 
 
 func _draw() -> void:
@@ -183,22 +174,18 @@ func _draw() -> void:
 		return
 
 	_draw_quarters_and_bounds(font, r, dim, grid_col)
-	_draw_under(font, r)
 	_draw_marker_lines(r)
 	_draw_series(_ram, _ram_col, r)
 	_draw_series(_cpu, _cpu_col, r)
 	_draw_marker_labels(font, r)
 	_draw_selected(r)
-	_draw_over(font, r)
 
 	if _hover >= 0 and _hover < mini(n, _ram.size()):
 		_draw_hover(font, r)
 
 
 func _draw_quarters_and_bounds(font: Font, r: Rect2, col: Color, grid_col: Color) -> void:
-	var show_times := (bottom_margin >= 16.0 and _times.size() == _cpu.size())
-	var last_idx := _cpu.size() - 1
-
+	var show_times := bottom_margin >= 16.0 and _times.size() == _cpu.size()
 	for q in range(5):
 		var frac := float(q) * 0.25
 		var gx := r.position.x + r.size.x * frac
@@ -212,7 +199,7 @@ func _draw_quarters_and_bounds(font: Font, r: Rect2, col: Color, grid_col: Color
 	var start_x := clampf(r.position.x - 4.0, 0.0, maxf(0.0, size.x - 1.0))
 	draw_string(font, Vector2(start_x, r.end.y + 15.0), start_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, col)
 
-	var end_txt := format_clock(_times[last_idx])
+	var end_txt := format_clock(_times[_cpu.size() - 1])
 	var end_w := font.get_string_size(end_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
 	var end_x := clampf(r.end.x - end_w + 4.0, 0.0, maxf(0.0, size.x - end_w))
 	draw_string(font, Vector2(end_x, r.end.y + 15.0), end_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, col)
@@ -225,10 +212,14 @@ func _draw_marker_lines(r: Rect2) -> void:
 			continue
 		var y := _y_at(float(m["value"]), r)
 		var c: Color = m["color"]
-		var is_dotted := (style == MarkerStyle.DOTTED)
-		var width := 1.5 if is_dotted else 1.0
-		var dash := 2.0 if is_dotted else 6.0
-		draw_dashed_line(Vector2(r.position.x, y), Vector2(r.end.x, y), Color(c, 0.9), width, dash)
+		var is_dotted := style == MarkerStyle.DOTTED
+		draw_dashed_line(
+			Vector2(r.position.x, y),
+			Vector2(r.end.x, y),
+			Color(c, 0.9),
+			1.5 if is_dotted else 1.0,
+			2.0 if is_dotted else 6.0
+		)
 
 
 func _draw_marker_labels(font: Font, r: Rect2) -> void:
@@ -259,13 +250,10 @@ func _draw_selected(r: Rect2) -> void:
 		return
 	var sx := _x_at(_selected, r)
 	draw_line(Vector2(sx, r.position.y), Vector2(sx, r.end.y), Color(1, 1, 1, 0.85), 1.5)
-	_draw_dot(Vector2(sx, _y_at(_cpu[_selected], r)), _cpu_col)
-	_draw_dot(Vector2(sx, _y_at(_ram[_selected], r)), _ram_col)
-
-
-func _draw_dot(p: Vector2, c: Color) -> void:
-	draw_circle(p, 5.0, Color(1, 1, 1, 0.9))
-	draw_circle(p, 3.5, c)
+	for pair in [[_y_at(_cpu[_selected], r), _cpu_col], [_y_at(_ram[_selected], r), _ram_col]]:
+		var p := Vector2(sx, pair[0])
+		draw_circle(p, 5.0, Color(1, 1, 1, 0.9))
+		draw_circle(p, 3.5, pair[1])
 
 
 func _draw_series(vals: PackedFloat32Array, col: Color, r: Rect2) -> void:
@@ -276,19 +264,11 @@ func _draw_series(vals: PackedFloat32Array, col: Color, r: Rect2) -> void:
 	draw_polyline(pts, col, 2.0, true)
 
 
-func _draw_callout(font: Font, anchor: Vector2, txt: String, col: Color, r: Rect2, above: bool, fs: int) -> void:
-	var ts := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
-	var box := Vector2(ts.x + 8.0, ts.y + 4.0)
-	var bx := anchor.x + 8.0
-	if bx + box.x > r.end.x:
-		bx = anchor.x - 8.0 - box.x
-	var by := (anchor.y - box.y - 5.0) if above else (anchor.y + 5.0)
-	by = clampf(by, 0.0, maxf(0.0, r.end.y - box.y))
-
-	var rect := Rect2(bx, by, box.x, box.y)
+func _draw_box(font: Font, rect: Rect2, txt: String, col: Color, border_col: Color, fs: int) -> void:
 	draw_rect(rect, Color(0.07, 0.08, 0.10, 0.94))
-	draw_rect(rect, Color(col, 0.8), false, 1.0)
-	draw_string(font, Vector2(bx + 4.0, by + 2.0 + font.get_ascent(fs)), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+	draw_rect(rect, border_col, false, 1.0)
+	draw_string(font, Vector2(rect.position.x + 4.0, rect.position.y + 2.0 + font.get_ascent(fs)),
+			txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 
 
 func _draw_hover(font: Font, r: Rect2) -> void:
@@ -306,8 +286,13 @@ func _draw_hover(font: Font, r: Rect2) -> void:
 		var v: float = items[k]["v"]
 		var c: Color = items[k]["c"]
 		var p := Vector2(x, _y_at(v, r))
+		var txt := "%.1f%%" % v
+		var ts := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
+		var box := Vector2(ts.x + 8.0, ts.y + 4.0)
+		var bx := x + 8.0 if x + 8.0 + box.x <= r.end.x else x - 8.0 - box.x
+		var by := clampf((p.y - box.y - 5.0) if k == 0 else (p.y + 5.0), 0.0, maxf(0.0, r.end.y - box.y))
 		draw_circle(p, 3.5, c)
-		_draw_callout(font, p, "%.1f%%" % v, c, r, k == 0, fs)
+		_draw_box(font, Rect2(bx, by, box.x, box.y), txt, c, Color(c, 0.8), fs)
 
 	if _hover < _times.size():
 		var t_txt := format_clock(_times[_hover])
@@ -315,12 +300,7 @@ func _draw_hover(font: Font, r: Rect2) -> void:
 		var t_box := Vector2(t_size.x + 8.0, t_size.y + 4.0)
 		var tx := clampf(x - t_box.x * 0.5, 0.0, maxf(0.0, size.x - t_box.x))
 		var ty := r.end.y + 3.0
-		var t_rect := Rect2(tx, ty, t_box.x, t_box.y)
-		var t_col := Color(1, 1, 1, 0.85)
-		draw_rect(t_rect, Color(0.07, 0.08, 0.10, 0.94))
-		draw_rect(t_rect, Color(1, 1, 1, 0.35), false, 1.0)
-		draw_string(font, Vector2(tx + 4.0, ty + 2.0 + font.get_ascent(FONT_SIZE)), t_txt,
-				HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, t_col)
+		_draw_box(font, Rect2(tx, ty, t_box.x, t_box.y), t_txt, Color(1, 1, 1, 0.85), Color(1, 1, 1, 0.35), FONT_SIZE)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -350,8 +330,7 @@ func _index_at(x: float) -> int:
 
 
 func _set_hover(i: int) -> void:
-	if i == _hover:
-		return
-	_hover = i
-	queue_redraw()
-	hovered.emit(i)
+	if i != _hover:
+		_hover = i
+		queue_redraw()
+		hovered.emit(i)

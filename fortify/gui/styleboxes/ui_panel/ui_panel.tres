@@ -1,0 +1,13 @@
+[gd_resource type="Theme" format=3 uid="uid://qh5vfcpco68p"]
+
+[ext_resource type="StyleBox" uid="uid://b517ufat2q6n7" path="res://gui/styleboxes/ui_panel/ui_panel_header.tres" id="1_bkl7g"]
+[ext_resource type="StyleBox" uid="uid://b7xu86lm7efoq" path="res://gui/styleboxes/ui_panel/ui_panel_container.tres" id="2_vllh3"]
+
+[resource]
+UIPanel/constants/body_separation = 10
+UIPanel/constants/header_min_height = 10
+UIPanel/constants/header_separation = 10
+UIPanel/constants/padding = 10
+UIPanel/font_sizes/title_font_size = 16
+UIPanel/styles/header_panel = ExtResource("1_bkl7g")
+UIPanel/styles/panel = ExtResource("2_vllh3")

@@ -5,14 +5,22 @@
 [ext_resource type="Script" uid="uid://ckgfy70japw8h" path="res://gui/screens/dashboard/dashboard.gd" id="3_knear"]
 [ext_resource type="StyleBox" uid="uid://c4qio3npn010h" path="res://gui/styleboxes/screen/screen_btn_style_box_flat.tres" id="4_knear"]
 [ext_resource type="StyleBox" uid="uid://7dsih1xnam6t" path="res://gui/styleboxes/screen/screen_hover_btn_style_box_flat.tres" id="5_knear"]
-[ext_resource type="StyleBox" uid="uid://b7xu86lm7efoq" path="res://gui/styleboxes/screen/screen_panel_container.tres" id="7_ei45h"]
 [ext_resource type="Script" uid="uid://b8ijw6x3sb10k" path="res://gui/parts/btn_single_function.gd" id="8_gcc1x"]
-[ext_resource type="Script" uid="uid://c2ogya4vuhqy1" path="res://gui/parts/ui_panel_header.gd" id="8_i3gb7"]
 [ext_resource type="Script" uid="uid://cawos1fu28udb" path="res://gui/screens/dashboard/btn_ask_ai.gd" id="9_gr0qf"]
 [ext_resource type="Script" uid="uid://cxw6k6nns81j2" path="res://gui/screens/dashboard/usageWidget.gd" id="10_cdhui"]
 [ext_resource type="Script" uid="uid://wld6tglbar10" path="res://gui/screens/dashboard/btn_generate_report.gd" id="10_rpdtw"]
+[ext_resource type="PackedScene" uid="uid://dv7xmljmpnyba" path="res://gui/parts/ui_panel/ui_panel.tscn" id="12_i3gb7"]
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_i3gb7"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nbku2"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.11372549, 0.11372549, 0.11372549, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
 
 [node name="ScreenBase" type="PanelContainer" unique_id=2128346782 node_paths=PackedStringArray("terminal_slot")]
 anchors_preset = 15
@@ -46,28 +54,6 @@ script = ExtResource("8_gcc1x")
 method_name = &"checkForVirus"
 metadata/_custom_type_script = "uid://b8ijw6x3sb10k"
 
-[node name="PanelContainer" type="PanelContainer" parent="HBoxContainer/VBoxContainer" unique_id=756714002]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_styles/panel = ExtResource("7_ei45h")
-
-[node name="UIPanelHeader" type="VBoxContainer" parent="HBoxContainer/VBoxContainer/PanelContainer" unique_id=504231277]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-theme_override_constants/separation = 10
-script = ExtResource("8_i3gb7")
-title = "Usage"
-header_separation_override = 10
-metadata/_custom_type_script = "uid://c2ogya4vuhqy1"
-
-[node name="UsageWidget" type="PanelContainer" parent="HBoxContainer/VBoxContainer/PanelContainer/UIPanelHeader" unique_id=111851926]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-theme_override_styles/panel = SubResource("StyleBoxEmpty_i3gb7")
-script = ExtResource("10_cdhui")
-
 [node name="HBoxContainer" type="HBoxContainer" parent="HBoxContainer/VBoxContainer" unique_id=1372216847]
 layout_mode = 2
 size_flags_vertical = 3
@@ -96,9 +82,35 @@ theme_override_styles/hover = ExtResource("5_knear")
 text = "Generate AI Report"
 script = ExtResource("10_rpdtw")
 
+[node name="UIPanel" parent="HBoxContainer/VBoxContainer" unique_id=927202797 instance=ExtResource("12_i3gb7")]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_nbku2")
+title = "Usage"
+navigate_location = "metrics"
+
+[node name="HeaderBar" parent="HBoxContainer/VBoxContainer/UIPanel/VBoxContainer" parent_id_path=PackedInt32Array(927202797, 2089417713) index="0" unique_id=644712805]
+custom_minimum_size = Vector2(0, 10)
+mouse_default_cursor_shape = 2
+
+[node name="HeaderRow" parent="HBoxContainer/VBoxContainer/UIPanel/VBoxContainer/HeaderBar" index="0" unique_id=1605121283]
+theme_override_constants/separation = 10
+
+[node name="TitleLabel" parent="HBoxContainer/VBoxContainer/UIPanel/VBoxContainer/HeaderBar/HeaderRow" index="0" unique_id=1816515254]
+text = "Usage"
+
+[node name="UsageWidget" type="Control" parent="HBoxContainer/VBoxContainer/UIPanel/VBoxContainer/BodyContainer" parent_id_path=PackedInt32Array(927202797, 106130896) index="0" unique_id=1869984089]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("10_cdhui")
+metadata/_custom_type_script = "uid://cxw6k6nns81j2"
+
 [node name="PanelContainer" type="PanelContainer" parent="HBoxContainer" unique_id=2006991408]
 layout_mode = 2
 size_flags_horizontal = 3
 
 [connection signal="pressed" from="HBoxContainer/VBoxContainer/HBoxContainer/BtnAskAi" to="HBoxContainer/VBoxContainer/HBoxContainer/BtnAskAi" method="_on_pressed"]
 [connection signal="pressed" from="HBoxContainer/VBoxContainer/BtnGenReport" to="HBoxContainer/VBoxContainer/BtnGenReport" method="_on_pressed"]
+
+[editable path="HBoxContainer/VBoxContainer/UIPanel"]
