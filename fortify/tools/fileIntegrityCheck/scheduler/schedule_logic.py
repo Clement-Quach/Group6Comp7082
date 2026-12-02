@@ -100,6 +100,20 @@ def latest_due(schedule: Schedule, now: datetime) -> datetime | None:
     return None
 
 
+def next_due(schedule: Schedule, now: datetime) -> datetime | None:
+    """First scheduled moment strictly after `now`, or None if disabled / nothing matches within a year."""
+    if not schedule.enabled:
+        return None
+    day = now.date()
+    for _ in range(_MAX_LOOKBACK_DAYS + 1):
+        if day.month in schedule.months and day.weekday() in schedule.weekdays:
+            candidate = datetime.combine(day, schedule.at)
+            if candidate > now:
+                return candidate
+        day += timedelta(days=1)
+    return None
+
+
 def due_run(schedule: Schedule, now: datetime, last_run: datetime | None) -> datetime | None:
     """Return the scheduled moment that should trigger a run now, else None.
 
