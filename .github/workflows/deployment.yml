@@ -1,29 +1,38 @@
 name: Deploy Demo Builds
 
-"on":
-  push:
-    branches: [ main ]  # Automatically deploys & tags whenever code is merged to main
-  workflow_dispatch:    # Also lets you click "Run workflow" manually
+on:
+  workflow_run:
+    workflows: ["Godot Unit Tests"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
-  contents: write       # Needed to push new version tags and create GitHub Releases
+  contents: write
+
+env:
+  GODOT_VERSION: 4.7.2
 
 jobs:
   build-and-release:
     name: Build, Auto-Tag & Release Demos
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0  # Required so git can see previous version tags
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
 
       - name: Create secrets.cfg
-        run: |
-          cat << 'EOF' > fortify/secrets.cfg
-          ${{ secrets.GROQ_SECRET }}
-          EOF
+        env:
+          GROQ_SECRET: ${{ secrets.GROQ_SECRET }}
+        run: printf '%s\n' "$GROQ_SECRET" > fortify/secrets.cfg
 
       - name: Generate Next Version Tag
         id: version
@@ -33,7 +42,6 @@ jobs:
           if [ -z "$LATEST_TAG" ]; then
             NEXT_TAG="v0.1.0"
           else
-            # Strips 'v' and increments the last number (e.g., v0.1.0 -> v0.1.1)
             BASE=$(echo "$LATEST_TAG" | sed 's/^v//')
             MAJOR=$(echo "$BASE" | cut -d. -f1)
             MINOR=$(echo "$BASE" | cut -d. -f2)
@@ -41,19 +49,33 @@ jobs:
             NEXT_TAG="v${MAJOR}.${MINOR}.$((PATCH + 1))"
           fi
           echo "TAG=$NEXT_TAG" >> $GITHUB_OUTPUT
-          echo "Creating release version: $NEXT_TAG"
+
+      - name: Cache Godot & Export Templates
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            /usr/local/bin/godot
+            ~/.local/share/godot/export_templates/${{ env.GODOT_VERSION }}.stable
+          key: godot-${{ env.GODOT_VERSION }}-linux-x86_64
 
       - name: Install Godot & Export Templates
-        uses: lihop/setup-godot@v3
-        with:
-          version: 4.7.2
-          export-templates: true
-
-      - name: Import Godot project
-        run: godot --headless --path fortify --editor --quit
-
-      - name: Export Linux & Windows Demos
+        if: steps.godot-cache.outputs.cache-hit != 'true'
         run: |
+          wget -q https://github.com{GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
+          unzip -q Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
+          sudo mv Godot_v${GODOT_VERSION}-stable_linux.x86_64 /usr/local/bin/godot
+          sudo chmod +x /usr/local/bin/godot
+
+          wget -q https://github.com{GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz
+          mkdir -p ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          unzip -q Godot_v${GODOT_VERSION}-stable_export_templates.tpz -d /tmp/templates
+          mv /tmp/templates/templates/* ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable/
+          rm -rf Godot_v${GODOT_VERSION}-stable* /tmp/templates
+
+      - name: Import & Export Demos
+        run: |
+          godot --headless --path fortify --editor --quit
           mkdir -p builds/linux builds/windows
           godot --headless --path fortify --export-release "Linux" ../builds/linux/fortify-demo.x86_64
           godot --headless --path fortify --export-release "Windows Desktop" ../builds/windows/fortify-demo.exe
