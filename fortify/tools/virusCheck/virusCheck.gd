@@ -64,7 +64,7 @@ func checkVirus(filepaths: PackedStringArray) -> String:
 				item_lines.append("Source: %s" % source)
 				var quarantine_result := ERR_UNCONFIGURED
 				if quarantine != null:
-					quarantine_result = quarantine.lockFile(path)
+					quarantine_result = quarantine.lock_file(path)
 				if quarantine_result == OK:
 					item_lines.append("Quarantine: succeeded")
 				else:
