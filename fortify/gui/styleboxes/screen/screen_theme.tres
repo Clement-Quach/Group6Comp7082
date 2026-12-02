@@ -4,8 +4,12 @@
 [ext_resource type="StyleBox" uid="uid://c4qio3npn010h" path="res://gui/styleboxes/screen/screen_btn_style_box_flat.tres" id="2_hcpe5"]
 [ext_resource type="StyleBox" uid="uid://baqq7axgjy1m3" path="res://gui/styleboxes/screen/screen_backgroud.tres" id="3_qgqmq"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_bkl7g"]
+
 [resource]
 Button/colors/font_color = Color(1, 1, 1, 1)
 Button/styles/hover = ExtResource("1_fjfgs")
 Button/styles/normal = ExtResource("2_hcpe5")
+PopupScreen/base_type = &"ScreenBase"
+PopupScreen/styles/panel = SubResource("StyleBoxEmpty_bkl7g")
 ScreenBase/styles/panel = ExtResource("3_qgqmq")

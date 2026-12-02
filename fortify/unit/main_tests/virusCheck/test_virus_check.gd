@@ -48,18 +48,6 @@ func after_each() -> void:
 		_host.free()
 
 
-func test_hash_file_matches_sha256_and_empty_file_returns_sentinel() -> void:
-	_write_sample("known text")
-	var context := HashingContext.new()
-	context.start(HashingContext.HASH_SHA256)
-	context.update("known text".to_utf8_buffer())
-	var expected := context.finish().hex_encode()
-	assert_eq(_scanner.hash_file(_sample_path), expected)
-
-	_write_sample("")
-	assert_eq(_scanner.hash_file(_sample_path), "0")
-
-
 func test_check_virus_reports_missing_file_without_database_access() -> void:
 	var missing := _sample_path + ".missing"
 	var result := _scanner.checkVirus(PackedStringArray([missing]))

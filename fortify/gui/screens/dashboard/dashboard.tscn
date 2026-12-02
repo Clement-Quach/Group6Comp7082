@@ -88,17 +88,16 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_nbku2")
 title = "Usage"
 navigate_location = "metrics"
 
-[node name="HeaderBar" parent="HBoxContainer/VBoxContainer/UIPanel/VBoxContainer" parent_id_path=PackedInt32Array(927202797, 2089417713) index="0" unique_id=644712805]
-custom_minimum_size = Vector2(0, 10)
-mouse_default_cursor_shape = 2
-
-[node name="HeaderRow" parent="HBoxContainer/VBoxContainer/UIPanel/VBoxContainer/HeaderBar" index="0" unique_id=1605121283]
+[node name="Layout" parent="HBoxContainer/VBoxContainer/UIPanel" index="0" unique_id=2089417713]
 theme_override_constants/separation = 10
 
-[node name="TitleLabel" parent="HBoxContainer/VBoxContainer/UIPanel/VBoxContainer/HeaderBar/HeaderRow" index="0" unique_id=1816515254]
+[node name="HeaderBar" parent="HBoxContainer/VBoxContainer/UIPanel/Layout" index="0" unique_id=644712805]
+mouse_default_cursor_shape = 2
+
+[node name="TitleLabel" parent="HBoxContainer/VBoxContainer/UIPanel/Layout/HeaderBar/HeaderRow" parent_id_path=PackedInt32Array(927202797, 1605121283) index="0" unique_id=1816515254]
 text = "Usage"
 
-[node name="UsageWidget" type="Control" parent="HBoxContainer/VBoxContainer/UIPanel/VBoxContainer/BodyContainer" parent_id_path=PackedInt32Array(927202797, 106130896) index="0" unique_id=1869984089]
+[node name="UsageWidget" type="Control" parent="HBoxContainer/VBoxContainer/UIPanel/Layout/BodyContainer" parent_id_path=PackedInt32Array(927202797, 106130896) index="0" unique_id=1869984089]
 custom_minimum_size = Vector2(0, 120)
 layout_mode = 2
 size_flags_horizontal = 3

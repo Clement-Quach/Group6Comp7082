@@ -1,0 +1,53 @@
+[gd_scene format=3 uid="uid://b3sfcr8ta1hhq"]
+
+[ext_resource type="Theme" uid="uid://niwv3juw0yu4" path="res://gui/styleboxes/screen/screen_theme.tres" id="1_e3abc"]
+[ext_resource type="Script" uid="uid://b42bsi71wg4sg" path="res://gui/screens/virus_check_screen/virus_db/virus_db_popup.gd" id="2_qgih2"]
+[ext_resource type="PackedScene" uid="uid://dv7xmljmpnyba" path="res://gui/parts/ui_panel/ui_panel.tscn" id="3_x0cy8"]
+[ext_resource type="Script" uid="uid://bcl4iup2s0rom" path="res://gui/screens/virus_check_screen/virus_db/virus_db_controller.gd" id="4_qgih2"]
+[ext_resource type="Texture2D" uid="uid://ltt3y2x7wvbe" path="res://assets/icons/delete.svg" id="7_i4ysb"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_bkl7g"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2p35i"]
+content_margin_left = 20.0
+content_margin_top = 20.0
+content_margin_right = 20.0
+content_margin_bottom = 20.0
+bg_color = Color(0.11372549, 0.11372549, 0.11372549, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[node name="VirusDBPopup" type="PanelContainer" unique_id=1877899369 node_paths=PackedStringArray("_controller")]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("1_e3abc")
+theme_type_variation = &"PopupScreen"
+theme_override_styles/panel = SubResource("StyleBoxEmpty_bkl7g")
+script = ExtResource("2_qgih2")
+_controller = NodePath("UIPanel/Layout/BodyContainer/VirusDBController")
+metadata/_custom_type_script = "uid://bmnx55m1087re"
+
+[node name="UIPanel" parent="." unique_id=927202797 instance=ExtResource("3_x0cy8")]
+layout_mode = 2
+theme_type_variation = &"PopupUIPanel"
+theme_override_styles/panel = SubResource("StyleBoxFlat_2p35i")
+title = "Hash Lists (Whitelist & Personal)"
+navigate_location = ""
+
+[node name="Layout" parent="UIPanel" index="0" unique_id=2089417713]
+theme_override_constants/separation = 10
+
+[node name="TitleLabel" parent="UIPanel/Layout/HeaderBar/HeaderRow" parent_id_path=PackedInt32Array(927202797, 1605121283) index="0" unique_id=1816515254]
+theme_override_font_sizes/font_size = 32
+text = "Hash Lists (Whitelist & Personal)"
+
+[node name="VirusDBController" type="Node" parent="UIPanel/Layout/BodyContainer" parent_id_path=PackedInt32Array(927202797, 106130896) index="0" unique_id=1656693256 node_paths=PackedStringArray("panel")]
+script = ExtResource("4_qgih2")
+panel = NodePath("../../..")
+icon_remove = ExtResource("7_i4ysb")
+metadata/_custom_type_script = "uid://bcl4iup2s0rom"
+
+[editable path="UIPanel"]

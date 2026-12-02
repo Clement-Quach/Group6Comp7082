@@ -4,6 +4,9 @@
 [ext_resource type="StyleBox" uid="uid://b7xu86lm7efoq" path="res://gui/styleboxes/ui_panel/ui_panel_container.tres" id="2_vllh3"]
 
 [resource]
+PopupUIPanel/base_type = &"UIPanel"
+PopupUIPanel/constants/padding = 20
+PopupUIPanel/font_sizes/title_font_size = 32
 UIPanel/constants/body_separation = 10
 UIPanel/constants/header_min_height = 10
 UIPanel/constants/header_separation = 10

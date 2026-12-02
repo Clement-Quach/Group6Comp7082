@@ -47,8 +47,9 @@ metadata/_custom_type_script = "uid://csea6uswhiiah"
 script = ExtResource("8_0mei1")
 metadata/_custom_type_script = "uid://0yk2ajyddco6"
 
-[node name="virusQuarantineTool" type="Node" parent="." unique_id=145884635]
+[node name="virusQuarantineTool" type="Node" parent="." unique_id=145884635 node_paths=PackedStringArray("virus_db")]
 script = ExtResource("9_u3wjh")
+virus_db = NodePath("../virusDB")
 metadata/_custom_type_script = "uid://dhrnmx8mr4pwg"
 
 [node name="PerformanceMetrics" type="Node" parent="." unique_id=1492941169]

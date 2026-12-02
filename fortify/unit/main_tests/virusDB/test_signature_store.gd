@@ -28,9 +28,23 @@ func test_add_lookup_duplicate_and_remove() -> void:
 
 func test_read_only_store_and_malformed_hash_are_rejected() -> void:
 	var read_only := SignatureStore.new()
-	assert_eq(read_only.add_hash("b".repeat(64), "Example"), ERR_UNAUTHORIZED)
+	var valid_hash := "b".repeat(64)
+	assert_eq(read_only.add_hash(valid_hash, "Example"), ERR_UNAUTHORIZED)
+	assert_false(read_only.remove_hash(valid_hash))
 	assert_eq(_store.add_hash("short", "Example"), ERR_INVALID_PARAMETER)
 	assert_eq(_store.size(), 0)
+
+
+func test_get_entries_returns_all_stored_entries() -> void:
+	var hash_one := "1".repeat(64)
+	var hash_two := "2".repeat(64)
+	assert_eq(_store.add_hash(hash_one, "FirstSig", "source-a", 100), OK)
+	assert_eq(_store.add_hash(hash_two, "SecondSig", "source-b", 200), OK)
+
+	var entries := _store.get_entries()
+	assert_eq(entries.size(), 2)
+	assert_eq(entries[0], {"hash": hash_one, "name": "FirstSig", "source": "source-a", "added": 100})
+	assert_eq(entries[1], {"hash": hash_two, "name": "SecondSig", "source": "source-b", "added": 200})
 
 
 func test_save_and_load_round_trip_preserves_entry() -> void:
@@ -41,6 +55,7 @@ func test_save_and_load_round_trip_preserves_entry() -> void:
 	var loaded := SignatureStore.new()
 	assert_eq(loaded.load_db(_db_path), OK)
 	assert_eq(loaded.lookup(hash), {"name": "Saved signature", "source": "test", "added": 456})
+	assert_eq(loaded.get_entries().size(), 1)
 
 
 func test_removing_one_hash_preserves_other_entries() -> void:
@@ -66,6 +81,7 @@ func test_empty_store_can_be_saved_and_loaded() -> void:
 
 	assert_eq(loaded.load_db(_db_path), OK)
 	assert_eq(loaded.size(), 0)
+	assert_eq(loaded.get_entries().size(), 0)
 	assert_true(loaded.lookup("e".repeat(64)).is_empty())
 
 
