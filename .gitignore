@@ -7,5 +7,3 @@ secrets.example.cfg
 Logs/
 # File integrity: per-machine hash DB for files outside the project (normally lives in user://, outside the repo)
 fortify/tools/fileIntegrityCheck/local_hashes.json
-# File integrity: old location of the schedule config (now user://integrity_schedule.json)
-fortify/tools/fileIntegrityCheck/scheduler/schedule.json

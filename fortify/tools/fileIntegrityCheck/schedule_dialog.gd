@@ -1,17 +1,10 @@
 extends ConfirmationDialog
 
 ## Schedule editor.
-## Writes user://integrity_schedule.json — the bridge file between this module and the
-## standalone Python checker (the checker finds the same folder via scheduler/user_dir.py).
+## Writes res://tools/fileIntegrityCheck/scheduler/schedule.json — the bridge file between this module and the
+## standalone Python checker.
 
-const SCHEDULE_JSON_PATH := "user://integrity_schedule.json"
-## Old location (inside the project). Only read, once, to carry existing settings over.
-const LEGACY_SCHEDULE_JSON_PATH := "res://tools/fileIntegrityCheck/scheduler/schedule.json"
-const SchedulerLauncher = preload("res://tools/fileIntegrityCheck/scheduler_launcher.gd")
-
-## Emitted after Save: status is a SchedulerLauncher.Status value, message is a human-readable line.
-signal scheduler_status(status: int, message: String)
-
+const SCHEDULE_JSON_PATH := "res://tools/fileIntegrityCheck/scheduler/schedule.json"
 const MONTHS := ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
 const DAYS   := ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]
 
@@ -208,12 +201,9 @@ func _on_about_to_popup() -> void:
 	_load_existing()
 
 func _load_existing() -> void:
-	var path := SCHEDULE_JSON_PATH
-	if not FileAccess.file_exists(path):
-		path = LEGACY_SCHEDULE_JSON_PATH      # first run after the move: show the old settings
-		if not FileAccess.file_exists(path):
-			return
-	var f = FileAccess.open(path, FileAccess.READ)
+	if not FileAccess.file_exists(SCHEDULE_JSON_PATH):
+		return
+	var f = FileAccess.open(SCHEDULE_JSON_PATH, FileAccess.READ)
 	if f == null:
 		return
 	var data = JSON.parse_string(f.get_as_text())
@@ -257,19 +247,8 @@ func _on_confirmed() -> void:
 	if not _validate_and_show():
 		call_deferred("popup_centered")   # dialog already closed → reopen
 		return
-	var data := _collect_data()
-	_write_json(data)
+	_write_json(_collect_data())
 	print("Schedule saved to: ", ProjectSettings.globalize_path(SCHEDULE_JSON_PATH))
-	_start_monitor_if_enabled(data)
-
-## Saving a schedule also makes sure the Python monitor is running, so no terminal is needed.
-func _start_monitor_if_enabled(data: Dictionary) -> void:
-	if not data.get("integrity_check_enabled", true):
-		scheduler_status.emit(SchedulerLauncher.Status.ALREADY_RUNNING, "Schedule saved (integrity check is disabled, scheduler not started).")
-		return
-	var result: Dictionary = SchedulerLauncher.ensure_running()
-	print("Scheduler: ", result.message)
-	scheduler_status.emit(result.status, result.message)
 
 func _collect_data() -> Dictionary:
 	return {
