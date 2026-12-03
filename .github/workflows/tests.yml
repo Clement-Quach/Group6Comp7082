@@ -57,5 +57,5 @@ jobs:
         run: python -m pip install pytest
 
       - name: Run scheduler tests
-        working-directory: fortify/tools/fileIntegrityCheck/scheduler
+        working-directory: fortify/tools/file_integrity_tools/scheduler
         run: python -m pytest -q
