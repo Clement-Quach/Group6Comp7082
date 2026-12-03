@@ -1,10 +1,8 @@
 [gd_scene format=3 uid="uid://dij2e7oct2wjy"]
 
 [ext_resource type="StyleBox" uid="uid://baqq7axgjy1m3" path="res://gui/styleboxes/screen/screen_backgroud.tres" id="1_265es"]
-[ext_resource type="Script" uid="uid://n0vsryqt08ny" path="res://tools/fileIntegrityCheck/UI_connector.gd" id="1_nr1vn"]
+[ext_resource type="Script" uid="uid://n0vsryqt08ny" path="res://tools/file_integrity_tools/ui_connector.gd" id="1_nr1vn"]
 [ext_resource type="Script" uid="uid://bmnx55m1087re" path="res://gui/screens/screen_base.gd" id="2_265es"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3erpg"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_c42ea"]
 
@@ -42,12 +40,6 @@ custom_minimum_size = Vector2(0, -20)
 layout_mode = 2
 theme_override_constants/separation = 20
 
-[node name="BtnBack" type="Button" parent="FileIntegrityDashboard/VBoxContainer/ActionToolbar" unique_id=175259772]
-visible = false
-layout_mode = 2
-theme_override_styles/hover = SubResource("StyleBoxFlat_3erpg")
-text = "Back to Main"
-
 [node name="BtnAddFile" type="Button" parent="FileIntegrityDashboard/VBoxContainer/ActionToolbar" unique_id=1659850418]
 layout_mode = 2
 theme_override_styles/hover = SubResource("StyleBoxFlat_c42ea")
@@ -84,3 +76,4 @@ size_flags_vertical = 3
 tooltip_text = "Reault"
 
 [node name="TargetSelectorDialog" type="FileDialog" parent="FileIntegrityDashboard/VBoxContainer" unique_id=2077221823]
+oversampling_override = 1.0

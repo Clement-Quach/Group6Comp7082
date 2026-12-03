@@ -9,7 +9,7 @@ signal scheduler_status(status: int, message: String)
 
 const SCHEDULE_JSON_PATH := "user://integrity_schedule.json"
 ## Old location, read only as a fallback until the first Save writes the new file.
-const LEGACY_SCHEDULE_JSON_PATH := "res://tools/fileIntegrityCheck/scheduler/schedule.json"
+const LEGACY_SCHEDULE_JSON_PATH := "res://tools/file_integrity_tools/scheduler/schedule.json"
 const MONTHS := ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
 const DAYS   := ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]
 

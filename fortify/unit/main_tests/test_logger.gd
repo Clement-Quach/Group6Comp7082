@@ -1,7 +1,7 @@
 extends GutTest
 ## Tests that general and results log messages are written to their respective files.
 
-const LoggerScript = preload("res://tools/LogController/logger.gd")
+const LoggerScript = preload("res://tools/log_controller/logger.gd")
 
 var _logger
 var _folder := ""

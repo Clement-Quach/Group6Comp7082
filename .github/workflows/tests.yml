@@ -28,6 +28,7 @@ jobs:
           godot --headless --path fortify \
             -s addons/gut/gut_cmdln.gd \
             -gdir=res://unit/main_tests \
+            -ginclude_subdirs \
             -gexit \
             -gjunit_xml_file=res://gut-results.xml
 

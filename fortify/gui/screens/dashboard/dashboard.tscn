@@ -7,7 +7,7 @@
 [ext_resource type="StyleBox" uid="uid://7dsih1xnam6t" path="res://gui/styleboxes/screen/screen_hover_btn_style_box_flat.tres" id="5_knear"]
 [ext_resource type="Script" uid="uid://b8ijw6x3sb10k" path="res://gui/parts/btn_single_function.gd" id="8_gcc1x"]
 [ext_resource type="Script" uid="uid://cawos1fu28udb" path="res://gui/screens/dashboard/btn_ask_ai.gd" id="9_gr0qf"]
-[ext_resource type="Script" uid="uid://cxw6k6nns81j2" path="res://gui/screens/dashboard/usageWidget.gd" id="10_cdhui"]
+[ext_resource type="Script" uid="uid://cxw6k6nns81j2" path="res://gui/screens/dashboard/usage_widget.gd" id="10_cdhui"]
 [ext_resource type="Script" uid="uid://wld6tglbar10" path="res://gui/screens/dashboard/btn_generate_report.gd" id="10_rpdtw"]
 [ext_resource type="PackedScene" uid="uid://dv7xmljmpnyba" path="res://gui/parts/ui_panel/ui_panel.tscn" id="12_i3gb7"]
 

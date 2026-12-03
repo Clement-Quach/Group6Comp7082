@@ -1,5 +1,5 @@
 @tool
-class_name VirusDBController
+class_name VirusDbController
 extends Node
 
 signal close_requested

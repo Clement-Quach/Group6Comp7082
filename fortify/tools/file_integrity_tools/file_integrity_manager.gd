@@ -1,8 +1,8 @@
 class_name FileIntegrityManager
 extends RefCounted
 
-const HashGenerator = preload("res://tools/fileIntegrityCheck/hash_generator.gd")
-const IntegrityLogger = preload("res://tools/fileIntegrityCheck/integrity_logger.gd")
+const HashGenerator = preload("res://tools/file_integrity_tools/hash_generator.gd")
+const IntegrityLogger = preload("res://tools/file_integrity_tools/integrity_logger.gd")
 
 enum VerificationStatus {
 	VALID,
@@ -25,7 +25,7 @@ class VerificationResult:
 ## Project DB (DEBUG ONLY): "res://" records, shared via git. Only read/written in the
 ## editor or a debug build; in a release build it is ignored completely (res:// is
 ## read-only there). It may be missing or empty - that is never an error.
-const JSON_DB_PATH = "res://tools/fileIntegrityCheck/trusted_hashes.json"
+const JSON_DB_PATH = "res://tools/file_integrity_tools/trusted_hashes.json"
 ## Local DB (the real database in every build): lives in Godot's user data folder, per
 ## machine and per user, so it is never part of the repository. Holds absolute-path
 ## records and, in a release build, the "res://" records too.

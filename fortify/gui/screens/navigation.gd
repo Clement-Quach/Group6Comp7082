@@ -35,7 +35,7 @@ const ROUTES: Dictionary = {
 	},
 	"file_integrity": {
 		"title": "File Integrity",
-		"scene": "res://tools/fileIntegrityCheck/fileIntegrityDashboard.tscn",
+		"scene": PATH + "file_integrity/file_integrity_screen.tscn",
 	},
 }
 

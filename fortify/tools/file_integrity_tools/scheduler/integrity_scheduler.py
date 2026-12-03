@@ -32,7 +32,7 @@ import schedule_logic as sl  # noqa: E402
 import user_dir  # noqa: E402
 
 DEFAULT_PROJECT = HERE.parents[2]          # .../fortify  (scheduler -> fileIntegrityCheck -> tools -> fortify)
-RUNNER_SCRIPT = "res://tools/fileIntegrityCheck/headless_runner.gd"
+RUNNER_SCRIPT = "res://tools/file_integrity_tools/headless_runner.gd"
 EXIT_MEANING = {
     0: "all files valid (or no files registered yet)",
     1: "tampered or missing files found - see the integrity log",

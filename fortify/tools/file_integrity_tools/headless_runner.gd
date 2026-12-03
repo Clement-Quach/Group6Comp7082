@@ -3,12 +3,12 @@ extends SceneTree
 ## Headless entry point used by the Python scheduler.
 ##
 ## Run:
-##   godot --headless --path <project_dir> --script res://tools/fileIntegrityCheck/headless_runner.gd -- [--trigger scheduled] [--log <path>]
+##   godot --headless --path <project_dir> --script res://tools/file_integrity_tools/headless_runner.gd -- [--trigger scheduled] [--log <path>]
 ##
 ## Exit codes: 0 = all valid, 1 = tampered/missing files found, 2 = error.
 
-const FileIntegrityManager = preload("res://tools/fileIntegrityCheck/file_integrity_manager.gd")
-const IntegrityLogger = preload("res://tools/fileIntegrityCheck/integrity_logger.gd")
+const FileIntegrityManager = preload("res://tools/file_integrity_tools/file_integrity_manager.gd")
+const IntegrityLogger = preload("res://tools/file_integrity_tools/integrity_logger.gd")
 
 func _initialize() -> void:
 	var trigger := "scheduled"

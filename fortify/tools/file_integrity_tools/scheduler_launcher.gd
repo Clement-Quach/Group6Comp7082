@@ -13,7 +13,7 @@ extends RefCounted
 ## Needs the project folder on disk (editor / debug run). In an exported build res:// is packed and the
 ## scheduler folder is not included, so start() reports an error instead of failing silently.
 
-const SCRIPT_RES_PATH := "res://tools/fileIntegrityCheck/scheduler/integrity_scheduler.py"
+const SCRIPT_RES_PATH := "res://tools/file_integrity_tools/scheduler/integrity_scheduler.py"
 
 ## pythonw.exe has no console window; python.exe is the fallback (a console window will show).
 const PYTHON_CANDIDATES := ["pythonw.exe", "pyw.exe", "python.exe", "py.exe"]

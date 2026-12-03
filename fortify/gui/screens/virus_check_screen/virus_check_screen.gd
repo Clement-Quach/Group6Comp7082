@@ -1,3 +1,4 @@
+@tool
 extends ScreenBase
 
 const QUARANTINE_OVERLAY_SCENE := preload("res://gui/screens/virus_check_screen/quarantine/quarantine_popup.tscn")
@@ -9,7 +10,7 @@ const VIRUS_DB_OVERLAY_SCENE := preload("res://gui/screens/virus_check_screen/vi
 @export var open_virus_db_button: Button
 
 var _quarantine_overlay: QuarantinePopup
-var _virus_db_overlay: VirusDBPopup
+var _virus_db_overlay: VirusDbPopup
 
 func _ready() -> void:
 	if open_quarantine_button != null:
