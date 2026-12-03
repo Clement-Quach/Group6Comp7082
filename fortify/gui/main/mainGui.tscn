@@ -6,7 +6,6 @@
 [ext_resource type="Script" uid="uid://20codputj3h1" path="res://gui/main/header.gd" id="3_ghx0n"]
 [ext_resource type="Script" uid="uid://woidgiwsfk84" path="res://gui/main/sidebar.gd" id="4_7a4e1"]
 [ext_resource type="Texture2D" uid="uid://bnwn0mve4eb2" path="res://assets/icons/home.svg" id="5_ghx0n"]
-[ext_resource type="Script" uid="uid://dwudm0cqt0yil" path="res://gui/main/sidebar_header.gd" id="5_s1obo"]
 [ext_resource type="Script" uid="uid://dvefig0be8e40" path="res://gui/main/sidebar_item.gd" id="7_14805"]
 [ext_resource type="Texture2D" uid="uid://blj2r4rmu22qm" path="res://assets/icons/scan-file.svg" id="9_s1obo"]
 [ext_resource type="Texture2D" uid="uid://clxx25rgx4ykq" path="res://assets/icons/network.svg" id="10_od1vc"]
@@ -120,10 +119,13 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_s1obo")
 theme_override_styles/disabled = SubResource("StyleBoxFlat_s1obo")
 theme_override_styles/focus = SubResource("StyleBoxFlat_s1obo")
 expand_icon = true
-script = ExtResource("5_s1obo")
+script = ExtResource("7_14805")
+route_id = "dashboard"
 item_title = "Fortify"
 item_icon = ExtResource("2_53att")
-title_font_size = 35
+icon_size = 80.0
+icon_padding = 0.0
+item_font_size = 35
 metadata/_custom_type_script = "uid://dvefig0be8e40"
 
 [node name="Home" type="Button" parent="PanelContainer/Sidebar/ItemsContainer" unique_id=1607333046]
@@ -139,6 +141,8 @@ script = ExtResource("7_14805")
 route_id = "dashboard"
 item_title = "Dashboard"
 item_icon = ExtResource("5_ghx0n")
+icon_size = null
+icon_padding = null
 metadata/_custom_type_script = "uid://dvefig0be8e40"
 
 [node name="VirusScan" type="Button" parent="PanelContainer/Sidebar/ItemsContainer" unique_id=748335233]
@@ -154,6 +158,8 @@ script = ExtResource("7_14805")
 route_id = "virus_check"
 item_title = "Virus Scan"
 item_icon = ExtResource("9_s1obo")
+icon_size = null
+icon_padding = null
 metadata/_custom_type_script = "uid://dvefig0be8e40"
 
 [node name="NetworkTools" type="Button" parent="PanelContainer/Sidebar/ItemsContainer" unique_id=1891824216]
@@ -169,6 +175,8 @@ script = ExtResource("7_14805")
 route_id = "network_tool"
 item_title = "Network Tools"
 item_icon = ExtResource("10_od1vc")
+icon_size = null
+icon_padding = null
 metadata/_custom_type_script = "uid://dvefig0be8e40"
 
 [node name="Metrics" type="Button" parent="PanelContainer/Sidebar/ItemsContainer" unique_id=1527440384]
@@ -184,6 +192,8 @@ script = ExtResource("7_14805")
 route_id = "metrics"
 item_title = "Metrics"
 item_icon = ExtResource("12_od1vc")
+icon_size = null
+icon_padding = null
 metadata/_custom_type_script = "uid://dvefig0be8e40"
 
 [node name="Encryption" type="Button" parent="PanelContainer/Sidebar/ItemsContainer" unique_id=1354389565]
@@ -199,6 +209,8 @@ script = ExtResource("7_14805")
 route_id = "encryption"
 item_title = "Encryption"
 item_icon = ExtResource("12_qrjbd")
+icon_size = null
+icon_padding = null
 metadata/_custom_type_script = "uid://dvefig0be8e40"
 
 [node name="FileBackup" type="Button" parent="PanelContainer/Sidebar/ItemsContainer" unique_id=1437011633]
@@ -214,6 +226,8 @@ script = ExtResource("7_14805")
 route_id = "file_backup"
 item_title = "Backup"
 item_icon = ExtResource("13_qi6qq")
+icon_size = null
+icon_padding = null
 metadata/_custom_type_script = "uid://dvefig0be8e40"
 
 [node name="FileIntegrity" type="Button" parent="PanelContainer/Sidebar/ItemsContainer" unique_id=1410748074]
@@ -228,6 +242,8 @@ icon_alignment = 1
 script = ExtResource("7_14805")
 route_id = "file_integrity"
 item_icon = ExtResource("14_iefiy")
+icon_size = null
+icon_padding = null
 metadata/_custom_type_script = "uid://dvefig0be8e40"
 
 [node name="UITerminal" type="TextEdit" parent="." unique_id=1621494879]
