@@ -1,6 +1,10 @@
 extends Node
+##The main controller of system. All tools are children of tool_main and are attatched via export.
+##Its primary job is a connector between the GUI and the tool. It takes user input and morphs it into
+##something the tool can use.
 class_name tool_main
 
+##Establishes a signal for the GUI to listen to.
 signal terminal_printed(text: String)
 
 @onready var fileDialogManager: FileDialogManager = $FileDialogManager
@@ -15,10 +19,12 @@ signal terminal_printed(text: String)
 @export var virusQuarantine: VirusQuarantineTool
 
 
-
+##prints the input string "text" to the terminal by signal.
 func printToTerminal(text: String) -> void:
 	terminal_printed.emit(text)
 
+
+##helper function to hash a file for tools that require it
 func hash_file(path: String) -> String:
 	var data = FileAccess.get_file_as_bytes(path)
 
@@ -305,6 +311,8 @@ func runFullScan() -> Dictionary:
 
 
 #ENCRYPTION SECTION START
+##function to encrypt a file and make a copy with the same name in the same directory but ending in .fencrypt
+##password:String, the password key to lock the file
 func encrypt(password: String):
 	var result: Dictionary = await fileDialogManager.openDialog(
 		FileDialog.FILE_MODE_OPEN_FILE
@@ -316,6 +324,8 @@ func encrypt(password: String):
 	var path: String = result["path"]
 	encryptor.encrypt_file(path, password, path + ".fencrypt")
 	
+##function to decrypt a file and move the decrypted content to a file of the same name in the same directory but ending in .dat
+##password:String, the password key to unlock the file
 func decrypt(password: String):
 	var result: Dictionary = await fileDialogManager.openDialog(
 		FileDialog.FILE_MODE_OPEN_FILE
@@ -327,6 +337,8 @@ func decrypt(password: String):
 	var path: String = result["path"]
 	encryptor.decrypt_file(path, password, path + ".dat")
 
+##function to encrypt a file and replace the contents of that file with the encrypted messaged
+##password:String, the password key to lock the file
 func encrypt_in_place(password: String):
 	var result: Dictionary = await fileDialogManager.openDialog(
 		FileDialog.FILE_MODE_OPEN_FILE
@@ -336,6 +348,8 @@ func encrypt_in_place(password: String):
 		return
 
 	encryptor.encrypt_file(result["path"], password)
+##function to decrypt a file and replace the contents of that file with the decrypted message
+##password:String, the password key to unlock the file
 func decrypt_in_place(password: String):
 	var result: Dictionary = await fileDialogManager.openDialog(
 		FileDialog.FILE_MODE_OPEN_FILE

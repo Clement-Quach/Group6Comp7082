@@ -1,4 +1,5 @@
 extends GutTest
+## Tests backup creation, restoration, and rejection of invalid or damaged backups.
 
 class CaptureGui:
 	extends Node
@@ -50,6 +51,7 @@ func after_each() -> void:
 		_host.free()
 
 
+## Verifies a created backup can restore the source after its contents change.
 func test_create_backup_and_restore_by_backup_round_trip() -> void:
 	var original := "backup test content"
 	var source := FileAccess.open(_source_path, FileAccess.WRITE)
@@ -68,6 +70,7 @@ func test_create_backup_and_restore_by_backup_round_trip() -> void:
 	assert_eq(FileAccess.get_file_as_string(_source_path), original)
 
 
+## Verifies invalid backup paths and missing source or backup files return the expected errors.
 func test_restore_from_backup_rejects_invalid_or_missing_paths() -> void:
 	assert_eq(_manager.restore_from_backup(_source_path), ERR_INVALID_PARAMETER)
 	assert_eq(_manager.restore_from_backup(_backup_path), ERR_FILE_NOT_FOUND)
@@ -75,6 +78,7 @@ func test_restore_from_backup_rejects_invalid_or_missing_paths() -> void:
 	assert_eq(_manager.restore_by_backup(_source_path), ERR_FILE_NOT_FOUND)
 
 
+## Verifies an empty file can be backed up and restored as an empty file.
 func test_empty_file_backup_can_be_restored() -> void:
 	var source := FileAccess.open(_source_path, FileAccess.WRITE)
 	source.close()
@@ -87,6 +91,7 @@ func test_empty_file_backup_can_be_restored() -> void:
 	assert_eq(FileAccess.get_file_as_bytes(_source_path).size(), 0)
 
 
+## Verifies a truncated backup is rejected and does not create the target file.
 func test_truncated_backup_is_rejected_without_creating_restored_file() -> void:
 	var malformed := FileAccess.open(_backup_path, FileAccess.WRITE)
 	malformed.store_16(20)
@@ -97,6 +102,7 @@ func test_truncated_backup_is_rejected_without_creating_restored_file() -> void:
 	assert_true(_gui.messages.back().contains("The backup is incomplete or damaged."))
 
 
+## Verifies malformed compressed backup data is rejected without creating the target file.
 func test_corrupt_compressed_backup_is_rejected() -> void:
 	var malformed := FileAccess.open(_backup_path, FileAccess.WRITE)
 	malformed.store_32(20)

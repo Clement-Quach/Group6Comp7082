@@ -1,11 +1,17 @@
 extends RefCounted
+
+## Searches files for suspicious literal strings and regular expression matches.
+##
+## This is a heuristic scan: a match describes a potentially concerning
+## indicator, but does not prove that a file is malicious. File contents are
+## interpreted as ASCII for analysis, and files larger than
+## [member max_file_size_bytes] are not scanned.
 class_name SuspiciousStringDetector
 
-# Maximum file size to scan (500 MB).
-# This prevents loading excessively large files into memory.
+## Maximum file size to scan, in bytes. Defaults to 500 MiB.
 var max_file_size_bytes: int = 500 * 1024 * 1024
 
-# Suspicious strings grouped by category.
+## Literal indicators grouped by category and searched without case sensitivity.
 const SUSPICIOUS_STRINGS: Dictionary = {
 	"Command Execution": [
 		"Invoke-Expression",
@@ -62,7 +68,7 @@ const SUSPICIOUS_STRINGS: Dictionary = {
 	]
 }
 
-# Regex patterns for indicators that have variable values.
+## Regular expression indicators grouped by category.
 const SUSPICIOUS_PATTERNS: Dictionary = {
 	"URL": [
 		r"https?://[^\s\"'<>]+"
@@ -73,7 +79,12 @@ const SUSPICIOUS_PATTERNS: Dictionary = {
 	]
 }
 
-
+## Scans a file for configured literal indicators and regular expression matches.
+##
+## Returns a dictionary with `file_path`, `success`, `findings`, and `error`
+## fields. Each finding contains its `type`, `category`, `indicator`, and
+## `severity`. Returns `success` as `false` with an explanatory `error` if the
+## file is missing, cannot be opened, or exceeds the size limit.
 func scan_file(file_path: String) -> Dictionary:
 	var result: Dictionary = {
 		"file_path": file_path,
@@ -148,7 +159,11 @@ func scan_file(file_path: String) -> Dictionary:
 	result["success"] = true
 	return result
 
-
+## Returns the configured potential impact rating for an indicator category.
+##
+## Destructive commands and process manipulation are rated `"High"`;
+## persistence, command execution, obfuscation, and download/network indicators
+## are rated `"Medium"`. Other categories default to `"Low"`.
 func _get_severity(category: String) -> String:
 	match category:
 		"Destructive Commands":
@@ -177,7 +192,13 @@ func _get_severity(category: String) -> String:
 
 		_:
 			return "Low"
-			
+
+## Scans a file and returns a human-readable summary of the findings.
+##
+## Returns an unavailable message if scanning fails, a no-indicators message if
+## there are no matches, or a list of matches with their categories and
+## potential impact ratings. The summary describes heuristic indicators, not a
+## malware verdict.			
 func check_strings(file_path: String) -> String:
 	var result: Dictionary = scan_file(file_path)
 	if not result["success"]:

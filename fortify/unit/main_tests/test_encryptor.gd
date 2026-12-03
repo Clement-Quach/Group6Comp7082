@@ -1,4 +1,5 @@
 extends GutTest
+## Tests file encryption, decryption, in-place round trips, and failure handling.
 
 class CaptureGui:
 	extends Node
@@ -52,6 +53,7 @@ func after_each() -> void:
 		_host.free()
 
 
+## Verifies encrypting and then decrypting to separate paths restores the original contents.
 func test_encrypt_then_decrypt_restores_original_bytes() -> void:
 	var original := "temporary encryption test data"
 	var file := FileAccess.open(_plain_path, FileAccess.WRITE)
@@ -64,6 +66,7 @@ func test_encrypt_then_decrypt_restores_original_bytes() -> void:
 	assert_eq(FileAccess.get_file_as_string(_restored_path), original)
 
 
+## Verifies in-place encryption changes the file and in-place decryption restores it, with terminal completion messages.
 func test_encrypt_and_decrypt_in_place_restores_original_contents() -> void:
 	var original := "in-place encryption fixture"
 	var file := FileAccess.open(_plain_path, FileAccess.WRITE)
@@ -78,6 +81,7 @@ func test_encrypt_and_decrypt_in_place_restores_original_contents() -> void:
 	assert_true(_gui.messages[-1].contains("Decryption complete"))
 
 
+## Verifies decrypting a missing encrypted file reports failure and creates no output.
 func test_missing_encrypted_input_does_not_create_decrypted_output() -> void:
 	var file := FileAccess.open(_plain_path, FileAccess.WRITE)
 	file.store_string("encrypted fixture")
@@ -93,6 +97,7 @@ func test_missing_encrypted_input_does_not_create_decrypted_output() -> void:
 	assert_true(_gui.messages.back().contains("selected encrypted file could not be found"))
 
 
+## Verifies encrypting a missing source reports failure and creates no output.
 func test_missing_input_reports_failure_and_does_not_create_output() -> void:
 	var result := _manager.encrypt_file(_plain_path + ".missing", "password", _encrypted_path)
 

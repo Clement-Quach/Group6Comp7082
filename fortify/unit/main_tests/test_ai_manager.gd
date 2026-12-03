@@ -1,4 +1,5 @@
 extends GutTest
+## Tests AI report input handling and prompt construction without making live API calls.
 
 # Override ask() so these tests never read a key or call the Groq API.
 class FakeAIManager:
@@ -14,6 +15,7 @@ class FakeAIManager:
 		return "fake response"
 
 
+## Verifies blank scan input returns the no-results message without calling the AI.
 func test_empty_report_input_returns_without_calling_ai() -> void:
 	var ai := FakeAIManager.new()
 	add_child(ai)
@@ -25,6 +27,7 @@ func test_empty_report_input_returns_without_calling_ai() -> void:
 	ai.free()
 
 
+## Verifies long reports are truncated to the newest configured character limit and sent with the report system prompt.
 func test_long_report_keeps_only_the_newest_8000_characters() -> void:
 	var ai := FakeAIManager.new()
 	add_child(ai)

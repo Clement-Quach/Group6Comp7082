@@ -1,4 +1,5 @@
 extends GutTest
+## Tests that general and results log messages are written to their respective files.
 
 const LoggerScript = preload("res://tools/LogController/logger.gd")
 
@@ -29,6 +30,7 @@ func after_each() -> void:
 	_logger.free()
 
 
+## Verifies info and error messages go to the general log and result messages go to the results log.
 func test_info_error_and_result_logs_are_written_to_their_files() -> void:
 	_logger.InfoLog("info entry")
 	_logger.ErrorLog("error entry")

@@ -1,9 +1,17 @@
 extends Node
+
+##The Encryptor tool is used to lock and unlock a file by using sysmetrical encryption.
+##Functions by using Godot's FileAccess functions. The class has functions to encrypt/decrypt in place or to a destination
 class_name Encryptor
 @onready var toolMain:tool_main = $".."
-# Called when the node enters the scene tree for the first time.
 
 
+##function to encrypt a file based on a password using the Godot FileAcess classes encryption functions
+##The function has 3 parameters [br]
+## [param path] which takes in the path of the file you want to encrypt, [br]
+## [param password] the password to base the encryption off of, [br]
+## [param output_path] with a default value of "". file name destination to be written to. If left blank, overwrites the source file, [br]
+##returns Error on fail or OK on success.
 func encrypt_file(path: String, password: String, output_path: String = "") -> Error:
 	var input := FileAccess.open(path, FileAccess.READ)
 	if input == null:
@@ -32,7 +40,12 @@ func encrypt_file(path: String, password: String, output_path: String = "") -> E
 		toolMain.printToTerminal("Encrypted copy created\nOriginal file: %s\nEncrypted copy: %s\n" % [path, destination])
 	return OK
 
-
+##function to Decrypt a file based on a password using the Godot FileAcess classes encryption functions
+##The function has 3 parameters
+## [param path] which takes in the path of the file you want to decrypt [br]
+## [param password] the password to unlock the file, [br]
+## [param output_path] with a default value of "". file name destination to be written to. If left blank, overwrites the source file,[br]
+##returns Error on fail or OK on success.
 func decrypt_file(path: String, password: String, output_path: String = "") -> Error:
 	var input := FileAccess.open_encrypted_with_pass(path, FileAccess.READ, password)
 	if input == null:
@@ -64,7 +77,11 @@ func decrypt_file(path: String, password: String, output_path: String = "") -> E
 		toolMain.printToTerminal("Unlocked copy created\nEncrypted source: %s\nUnlocked copy: %s\n" % [path, destination])
 	return OK
 
-
+##private function to write error messages to the terminal.[br]
+##[param action] what was attempted, [br]
+##[param path] what file was targeted,[br]
+##[param err] what error occured,[br]
+##[param reason] why did it happen,
 func _report_failure(action: String, path: String, err: Error, reason: String) -> void:
 	toolMain.printToTerminal("%s failed\nFile: %s\nReason: %s\nTechnical detail: %s (code %d)\n" % [
 		action, path, reason, error_string(err), err

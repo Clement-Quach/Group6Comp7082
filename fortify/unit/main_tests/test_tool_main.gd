@@ -3,6 +3,7 @@
 # The fakes prevent UI dialogs, network requests, and real file operations.
 
 extends GutTest
+## Tests tool_main command routing and UI feedback with fake dependencies.
 
 const SAMPLE_FILE := "res://tests/sample.txt"
 const SAMPLE_DIR := "res://tests"
@@ -224,11 +225,13 @@ func _select_file(path: String) -> void:
 	_dialog.next_result = {"cancelled": false, "path": path}
 
 
+## Verifies terminal output from tool_main reaches the connected UI terminal.
 func test_print_to_terminal_emits_signal_to_ui_terminal() -> void:
 	_main.printToTerminal("hello")
 	assert_eq(_terminal.text, "hello")
 
 
+## Verifies the file scan command requests multiple files, forwards them to the virus checker, and displays its result.
 func test_check_for_virus_uses_selected_files_and_prints_results() -> void:
 	var paths := PackedStringArray([SAMPLE_FILE, "res://tests/another.txt"])
 	_dialog.next_result = {"cancelled": false, "paths": paths}
@@ -241,6 +244,7 @@ func test_check_for_virus_uses_selected_files_and_prints_results() -> void:
 	assert_true(_terminal.text.ends_with("virus scan result"))
 
 
+## Verifies the directory scan command requests a folder, forwards it to the checker, and displays its result.
 func test_check_directory_scans_selected_directory_and_prints_results() -> void:
 	_select_file(SAMPLE_DIR)
 
@@ -252,6 +256,7 @@ func test_check_directory_scans_selected_directory_and_prints_results() -> void:
 	assert_true(_terminal.text.ends_with("directory scan result"))
 
 
+## Verifies selected files are hashed and added to the user-signature or allow-list database.
 func test_add_file_as_virus_and_exception_forward_hash_to_database() -> void:
 	_database.next_add_error = OK
 	_select_file(SAMPLE_FILE)
@@ -271,6 +276,7 @@ func test_add_file_as_virus_and_exception_forward_hash_to_database() -> void:
 	assert_eq(_database.added_whitelist_hashes[0]["hex"], expected_hash)
 
 
+## Verifies definition updates call the database and display success or failure messages.
 func test_update_definitions_calls_database_and_reports_success_or_error() -> void:
 	_database.update_result = {"error": OK, "message": "Definitions ready"}
 	await _main.updateDefinitions()
@@ -283,6 +289,7 @@ func test_update_definitions_calls_database_and_reports_success_or_error() -> vo
 	assert_true(_terminal.text.ends_with("database update failed: offline\n"))
 
 
+## Verifies the selected file path is passed to the quarantine tool.
 func test_lock_file_forwards_selected_path_to_quarantine() -> void:
 	_select_file(SAMPLE_FILE)
 	await _main.lockFile()
@@ -290,6 +297,7 @@ func test_lock_file_forwards_selected_path_to_quarantine() -> void:
 	assert_eq(_quarantine.locked_files[0]["path"], SAMPLE_FILE)
 
 
+## Verifies blank questions are rejected and valid questions are sent to the AI with its answer displayed.
 func test_ask_ai_ignores_blank_prompt_and_displays_answer() -> void:
 	await _main.askAI("   \n  ")
 	assert_eq(_ai.ask_count, 0)
@@ -301,6 +309,7 @@ func test_ask_ai_ignores_blank_prompt_and_displays_answer() -> void:
 	assert_true(_terminal.text.ends_with("AI: AI answer\n\n"))
 
 
+## Verifies the report generator receives both network and port scan results.
 func test_generate_report_uses_scan_results_and_prints_report() -> void:
 	await _main.generateReport()
 
@@ -316,6 +325,7 @@ func test_generate_report_uses_scan_results_and_prints_report() -> void:
 	assert_eq(actual, expected)
 
 
+## Verifies backup and restore commands forward valid paths and reject unsupported .bak files.
 func test_backup_commands_forward_paths_and_reject_plain_bak_file() -> void:
 	_select_file(SAMPLE_FILE)
 	await _main.compressFile()
@@ -335,6 +345,7 @@ func test_backup_commands_forward_paths_and_reject_plain_bak_file() -> void:
 	assert_eq(_backup.calls.back(), {"method": "restore_from_backup", "path": SAMPLE_BACKUP})
 
 
+## Verifies individual network commands and the combined scan use scanner results.
 func test_network_commands_and_full_scan_use_scanner_results() -> void:
 	_main.networkScan()
 	assert_true(_terminal.text.ends_with("ARP results"))
@@ -348,6 +359,7 @@ func test_network_commands_and_full_scan_use_scanner_results() -> void:
 	assert_eq(_network.ports_calls, 2)
 
 
+## Verifies encryption commands pass the chosen paths, passwords, and output names to the encryptor.
 func test_encryption_commands_forward_paths_passwords_and_output_names() -> void:
 	_select_file(SAMPLE_FILE)
 	await _main.encrypt("secret")
@@ -373,6 +385,7 @@ func test_encryption_commands_forward_paths_passwords_and_output_names() -> void
 		"method": "decrypt", "path": SAMPLE_ENCRYPTED, "password": "secret", "output": ""
 	})
 
+## Verifies metrics wrapper methods forward samples, status, availability, acceptance, and update signals.
 func test_metrics_wrappers_forward_status_samples_and_signals() -> void:
 	var received: Array = []
 	var cb := func(channel: String, err: Error) -> void:
@@ -403,6 +416,7 @@ func test_metrics_wrappers_forward_status_samples_and_signals() -> void:
 	_metrics.updated.emit("short", OK)
 	assert_eq(received.size(), 1)
 
+## Verifies cancelling file dialogs prevents downstream scan, database, quarantine, backup, and encryption actions.
 func test_cancelled_dialogs_skip_work() -> void:
 	_dialog.next_result = {"cancelled": true}
 

@@ -52,6 +52,7 @@ func after_each() -> void:
 
 # ───────────────────────── hashing ─────────────────────────
 
+## Checks SHA-256, SHA-1, and MD5 output against known hashes for the text abc.
 func test_hash_matches_known_values_for_all_algorithms() -> void:
 	var path := _write("abc.txt", "abc")
 	assert_eq(HashGen.generate_hash(path, "sha256"), ABC_SHA256)
@@ -59,11 +60,13 @@ func test_hash_matches_known_values_for_all_algorithms() -> void:
 	assert_eq(HashGen.generate_hash(path, "md5"), ABC_MD5)
 
 
+## Verifies supported hash algorithm names are normalized before hashing.
 func test_algorithm_name_is_normalised() -> void:
 	var path := _write("abc.txt", "abc")
 	assert_eq(HashGen.generate_hash(path, "SHA-256"), ABC_SHA256)
 
 
+## Verifies unsupported algorithms and missing files produce an empty hash.
 func test_unknown_algorithm_or_missing_file_gives_empty_hash() -> void:
 	var path := _write("abc.txt", "abc")
 	assert_eq(HashGen.generate_hash(path, "crc32"), "")
@@ -72,12 +75,14 @@ func test_unknown_algorithm_or_missing_file_gives_empty_hash() -> void:
 
 # ───────────────────────── verify_file ─────────────────────────
 
+## Verifies a file absent from the trusted-hash database gets the missing-hash status.
 func test_unregistered_file_is_reported_as_missing_trusted_hash() -> void:
 	var path := _write("a.txt", "abc")
 	var result := FIM.verify_file(path, "sha256")
 	assert_eq(result.status, FIM.VerificationStatus.MISSING_TRUSTED_HASH)
 
 
+## Verifies a registered unchanged file passes integrity checking with the expected hash.
 func test_registered_file_is_valid() -> void:
 	var path := _write("a.txt", "abc")
 	FIM.register_files([path], "sha256")
@@ -86,6 +91,7 @@ func test_registered_file_is_valid() -> void:
 	assert_eq(result.computed_hash, ABC_SHA256)
 
 
+## Verifies changing a registered file produces the tampered status and a different computed hash.
 func test_changed_file_is_tampered() -> void:
 	var path := _write("a.txt", "abc")
 	FIM.register_files([path], "sha256")
@@ -95,6 +101,7 @@ func test_changed_file_is_tampered() -> void:
 	assert_ne(result.computed_hash, result.expected_hash)
 
 
+## Verifies deleting a registered file produces the missing-file status.
 func test_deleted_file_is_reported_missing() -> void:
 	var path := _write("a.txt", "abc")
 	FIM.register_files([path], "sha256")
@@ -105,19 +112,23 @@ func test_deleted_file_is_reported_missing() -> void:
 
 # ───────────────────────── database keys ─────────────────────────
 
+## Verifies res:// paths remain unchanged when converted to database keys.
 func test_res_paths_keep_their_key() -> void:
 	assert_eq(FIM.to_db_key("res://tools/a.txt"), "res://tools/a.txt")
 
 
+## Verifies absolute paths inside the project are converted to res:// database keys.
 func test_path_inside_project_becomes_res_key() -> void:
 	var abs_path := ProjectSettings.globalize_path("res://tools/a.txt")
 	assert_eq(FIM.to_db_key(abs_path), "res://tools/a.txt")
 
 
+## Verifies external paths remain absolute and use forward slashes as database keys.
 func test_path_outside_project_stays_absolute_with_forward_slashes() -> void:
 	assert_eq(FIM.to_db_key("C:\\Other\\docs\\a.txt"), "C:/Other/docs/a.txt")
 
 
+## Verifies release mode saves and loads records through the local database.
 func test_release_mode_stores_everything_in_the_local_db() -> void:
 	var db := {"res://tools/a.txt": {"algorithm": "sha256", "expected_hash": "x", "last_updated": "t"}}
 	assert_true(FIM.save_database(db))
@@ -127,6 +138,7 @@ func test_release_mode_stores_everything_in_the_local_db() -> void:
 	assert_eq(FIM.load_database().keys(), ["res://tools/a.txt"])
 
 
+## Verifies a missing database loads as empty and saving empty data creates no file.
 func test_missing_or_empty_database_is_not_an_error() -> void:
 	assert_eq(FIM.load_database(), {})
 	assert_true(FIM.save_database({}))
@@ -135,6 +147,7 @@ func test_missing_or_empty_database_is_not_an_error() -> void:
 
 # ───────────────────────── registering folders ─────────────────────────
 
+## Verifies folder collection is recursive and excludes hidden entries.
 func test_collect_files_is_recursive_and_skips_hidden_entries() -> void:
 	_write("top.txt", "1")
 	_write("sub/inner.txt", "2")
@@ -146,6 +159,7 @@ func test_collect_files_is_recursive_and_skips_hidden_entries() -> void:
 	assert_eq(names, ["sub/deeper/leaf.txt", "sub/inner.txt", "top.txt"])
 
 
+## Verifies registering a folder adds all contained files without failures.
 func test_register_folder_registers_every_file() -> void:
 	_write("one.txt", "1")
 	_write("sub/two.txt", "2")
@@ -155,6 +169,7 @@ func test_register_folder_registers_every_file() -> void:
 	assert_eq(FIM.load_database().size(), 2)
 
 
+## Verifies registration separates readable files from missing or unreadable paths.
 func test_register_files_reports_unreadable_paths_as_failed() -> void:
 	var good := _write("ok.txt", "1")
 	var result := FIM.register_files([good, _dir + "/nope.txt"], "sha256")
@@ -164,12 +179,14 @@ func test_register_files_reports_unreadable_paths_as_failed() -> void:
 
 # ───────────────────────── full check (what the scheduler runs) ─────────────────────────
 
+## Verifies a full check with no registered records succeeds with exit code 0.
 func test_full_check_with_no_records_is_exit_0() -> void:
 	var summary := FIM.run_full_check("manual", _log)
 	assert_eq(summary.exit_code, 0)
 	assert_eq(summary.entries.size(), 0)
 
 
+## Verifies a full check of unchanged registered files succeeds with exit code 0.
 func test_full_check_all_valid_is_exit_0() -> void:
 	var a := _write("a.txt", "abc")
 	var b := _write("b.txt", "xyz")
@@ -179,6 +196,7 @@ func test_full_check_all_valid_is_exit_0() -> void:
 	assert_eq(summary.exit_code, 0)
 
 
+## Verifies a full check reports tampering and returns exit code 1.
 func test_full_check_with_tampered_file_is_exit_1() -> void:
 	var a := _write("a.txt", "abc")
 	var b := _write("b.txt", "xyz")
@@ -190,6 +208,7 @@ func test_full_check_with_tampered_file_is_exit_1() -> void:
 	assert_eq(summary.exit_code, 1)
 
 
+## Verifies a full check reports a deleted registered file and returns exit code 1.
 func test_full_check_with_deleted_file_is_exit_1() -> void:
 	var a := _write("a.txt", "abc")
 	FIM.register_files([a], "sha256")
@@ -199,6 +218,7 @@ func test_full_check_with_deleted_file_is_exit_1() -> void:
 	assert_eq(summary.exit_code, 1)
 
 
+## Verifies a full check uses the hash algorithm stored with each record.
 func test_full_check_uses_each_records_own_algorithm() -> void:
 	var a := _write("a.txt", "abc")
 	var b := _write("b.txt", "abc")
@@ -209,6 +229,7 @@ func test_full_check_uses_each_records_own_algorithm() -> void:
 	assert_eq(summary.exit_code, 0)
 
 
+## Verifies a full check log includes run boundaries, the valid result, and its exit code.
 func test_full_check_writes_the_log() -> void:
 	var a := _write("a.txt", "abc")
 	FIM.register_files([a], "sha256")

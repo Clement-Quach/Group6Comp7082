@@ -1,15 +1,33 @@
 extends RefCounted
+
+## Measures byte-level Shannon entropy for files.
+##
+## Entropy describes how unpredictable a file's bytes are, on a scale from 0 to
+## 8 bits per byte. It is a heuristic measure of randomness, not a malware
+## verdict.
+##
+## Files larger than [member max_file_size_bytes] are not analyzed.
+## [member medium_entropy_threshold] and [member high_entropy_threshold]
+## determine the labels returned with the calculated score.
+
 class_name EntropyChecker
 
 
-# Maximum file size to analyze (500 MB).
+## Maximum file size accepted for analysis, in bytes. Defaults to 500 MiB.
 var max_file_size_bytes: int = 500 * 1024 * 1024
 
-# Entropy thresholds.
+## Minimum entropy score labeled "Medium", in bits per byte.
 var medium_entropy_threshold: float = 6.0
+
+## Minimum entropy score labeled "High", in bits per byte.
 var high_entropy_threshold: float = 7.0
 
-
+## Analyzes a file and returns its size, entropy score, label, and status.
+##
+## The returned dictionary has `file_path`, `success`, `entropy`,
+## `entropy_level`, `file_size`, and `error` keys. On failure, `success` is
+## `false` and `error` describes the problem. Empty files succeed with the
+## `"Empty"` label and an entropy score of 0.0.
 func analyze_file(file_path: String) -> Dictionary:
 	var result: Dictionary = {
 		"file_path": file_path,
@@ -74,7 +92,9 @@ func analyze_file(file_path: String) -> Dictionary:
 
 	return result
 
-
+## Calculates Shannon entropy for the byte values in [param data].
+##
+## Returns a score in bits per byte, from 0 to 8. Empty data returns 0.0.
 func _calculate_entropy(data: PackedByteArray) -> float:
 	var data_size: int = data.size()
 
@@ -102,7 +122,10 @@ func _calculate_entropy(data: PackedByteArray) -> float:
 
 	return entropy
 
-
+## Labels an entropy score using the configured thresholds.
+##
+## Returns `"High"` at or above the high threshold, `"Medium"` at or above the
+## medium threshold, and `"Low"` otherwise.
 func _classify_entropy(entropy: float) -> String:
 	if entropy >= high_entropy_threshold:
 		return "High"
@@ -111,7 +134,12 @@ func _classify_entropy(entropy: float) -> String:
 		return "Medium"
 
 	return "Low"
-
+	
+## Analyzes a file and returns a human-readable randomness summary.
+##
+## Returns an unavailable message if analysis fails. For successful analysis,
+## includes the score and label; high-entropy results also explain that
+## compression or encryption can produce high randomness.
 func check_entropy(file_path: String) -> String:
 	var result: Dictionary = analyze_file(file_path)
 	if not result["success"]:

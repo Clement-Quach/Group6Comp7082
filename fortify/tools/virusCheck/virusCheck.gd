@@ -1,13 +1,29 @@
 extends Node
+
+## Scans files and folders for known threat signatures and heuristic indicators.
+##This classes main job is to call other tools and construct the output.
+## Signature matches are classified by the configured database and can be sent
+## to quarantine. Suspicious indicators and analysis failures are included in
+## the returned scan report.
 class_name virusCheckTool
 
+## Parent controller used to access shared file-scanning utilities.
 @onready var toolMain:tool_main = $".."
+## Signature database used to classify each scanned file hash.
 @export var database:virusDB
+## quarantine service called when a known threat signature matches.
 @export var quarantine:VirusQuarantineTool
+## Heuristic scanner that searches file contents for suspicious indicators.
 var suspicionDetector := SuspiciousStringDetector.new()
+## Analyzer that measures file entropy as a heuristic signal.
 var entropyDetector:= EntropyChecker.new()
 
-
+## Scans the supplied file paths and returns a human-readable summary.
+##
+## Each existing file is checked against the signature database and available
+## heuristic scanners. Known signature matches may be quarantined; heuristic
+## warnings and incomplete checks are reported without treating them as proof
+## of malware. An empty path list returns an explanatory message.
 func checkVirus(filepaths: PackedStringArray) -> String:
 	if filepaths.is_empty():
 		return "Virus scan not run.\nNo files were selected.\n"
@@ -135,7 +151,10 @@ func checkVirus(filepaths: PackedStringArray) -> String:
 	var output := "\n".join(report) + "\n"
 	GlobalLogger.virusLog(output)
 	return output
-
+## Recursively scans files under a directory and returns a folder scan report.
+##
+## Folders that cannot be opened are listed separately from the file scan
+## results. If no files are found, the report records that fact.
 func checkDirectory(directory: String) -> String:
 	var paths := PackedStringArray()
 	var folders_not_scanned := PackedStringArray()
@@ -152,7 +171,9 @@ func checkDirectory(directory: String) -> String:
 			report.append("  - %s" % folder_error)
 	return "\n".join(report) + "\n"
 
-
+## Recursively appends files beneath a directory to [param paths].
+##
+## Directories that cannot be opened are recorded in [param folders_not_scanned].
 func _collect_file_paths(directory: String, paths: PackedStringArray, folders_not_scanned: PackedStringArray) -> void:
 	var dir := DirAccess.open(directory)
 	if dir == null:

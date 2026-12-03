@@ -1,12 +1,14 @@
 extends Node
 
+##A tool to create a compressed version of a file, serving as a backup.
+## uses a ZSTD compression algroithm based on the FileAccess functions
+## backups ares stored as .bak files.
 class_name fileBackupManager
 @onready var toolMain:tool_main = $".."
 
-# Called when the node enters the scene tree for the first time.
-func _ready() -> void:
-	pass # Replace with function body.
 
+##takes a file and stores it as a .bak file inside the same directory [br]
+##[param path] the target files path that you want to make a backup of.
 func create_backup(path: String) -> Error:
 	if not FileAccess.file_exists(path):
 		_report_failure("Backup", path, ERR_FILE_NOT_FOUND, "The selected file could not be found.")
@@ -54,7 +56,8 @@ func create_backup(path: String) -> Error:
 	
 	return OK
 	
-##takes a normal file, finds its backup, and then overwrites the original
+##takes a normal file, finds its backup, and then overwrites the original. Restores to the last backup made of that file [br]
+##[param path] a file that has had a backup made of it before. 
 func restore_by_backup(path: String) -> Error:
 	var directory := path.get_base_dir()
 	var filename := path.get_file()
@@ -84,7 +87,8 @@ func restore_by_backup(path: String) -> Error:
 
 	return restore_from_backup(directory.path_join(newest_backup))
 	
-## Takes a .bak file and restores the original file beside it.
+## Takes a .bak file and restores the original file beside it. [br]
+##[param path] a .bak_ file made by fortify
 func restore_from_backup(backup_path: String) -> Error:
 	if backup_path.find(".bak_") == -1:
 		_report_failure("Restore", backup_path, ERR_INVALID_PARAMETER, "Choose a Fortify backup file with a .bak_ timestamp in its name.")
@@ -150,7 +154,11 @@ func restore_from_backup(backup_path: String) -> Error:
 	toolMain.printToTerminal("Restore complete\nRestored from backup: %s\nSaved as: %s\nThe destination file was replaced if it already existed.\n" % [backup_path, original_path])
 	return OK
 
-
+##private function to write error messages to the terminal.[br]
+##[param action] what was attempted, [br]
+##[param path] what file was targeted,[br]
+##[param err] what error occured,[br]
+##[param reason] why did it happen,
 func _report_failure(action: String, path: String, err: Error, reason: String) -> void:
 	toolMain.printToTerminal("%s failed\nFile or folder: %s\nReason: %s\nTechnical detail: %s (code %d)\n" % [
 		action, path, reason, error_string(err), err

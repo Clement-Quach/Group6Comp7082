@@ -1,7 +1,16 @@
 extends Node
+## Reports local network neighbors and listening ports using operating system tools.
+##
+## Supports Windows and Linux. These methods read information already exposed by
+## the operating system; they do not actively probe other devices or test whether
+## a reported port is reachable from another network.
 class_name NetworkScanner
 
-
+## Returns a formatted report of the operating system's local neighbor table.
+##
+## Runs `arp -a` on Windows or `ip neigh` on Linux, parses recognized entries,
+## and includes the raw command output for reference. This table may omit devices
+## the computer has not recently seen. Unsupported platforms and command failures
 func get_arp_table() -> String:
 	var command: String
 	var args: PackedStringArray
@@ -42,7 +51,12 @@ func get_arp_table() -> String:
 	lines.append(raw if not raw.is_empty() else "No raw output was returned.")
 	return _finish_result("Local network device scan", lines)
 
-
+## Returns a formatted report of TCP listening ports and UDP local endpoints.
+##
+## Runs `netstat -ano` on Windows or `ss -tulnp` on Linux, then includes parsed
+## entries and the raw command output. Process details depend on what the operating
+## system reports and the permissions available to the command. A listed port
+## does not by itself indicate that it is reachable from the internet.
 func get_open_ports() -> String:
 	var command: String
 	var args: PackedStringArray
@@ -81,6 +95,11 @@ func get_open_ports() -> String:
 	return _finish_result("Listening port scan", lines)
 
 
+## Parses Windows ARP or Linux neighbor-table output into display rows.
+##
+## The returned rows contain IP address and available MAC, interface, state, or
+## entry-type information. Lines that do not match the platform-specific format
+## are skipped.
 func _parse_neighbors(raw: String, os_name: String) -> PackedStringArray:
 	var rows := PackedStringArray()
 	var row_regex := RegEx.new()
@@ -99,7 +118,11 @@ func _parse_neighbors(raw: String, os_name: String) -> PackedStringArray:
 				rows.append("%s | %s | %s | %s" % [found.get_string(1), mac, found.get_string(2), found.get_string(4)])
 	return rows
 
-
+## Parses Windows `netstat` or Linux `ss` output into display rows.
+##
+## Keeps TCP entries that are listening and UDP entries bound to local ports.
+## Includes process or PID details when present in the command output; unrecognized
+## and incomplete rows are skipped.
 func _parse_listening_ports(raw: String, os_name: String) -> PackedStringArray:
 	var rows := PackedStringArray()
 	var whitespace := RegEx.new()
@@ -137,7 +160,7 @@ func _parse_listening_ports(raw: String, os_name: String) -> PackedStringArray:
 			rows.append("%s | %s | %s | %s" % [protocol, columns[4], display_state, process_details])
 	return rows
 
-
+## Joins report lines, writes the titled report to the results log, and returns it.
 func _finish_result(log_title: String, lines: PackedStringArray) -> String:
 	var result := "\n".join(lines) + "\n"
 	GlobalLogger.resultLog(log_title + ":\n" + result)
