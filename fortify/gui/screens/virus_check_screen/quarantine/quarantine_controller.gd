@@ -185,7 +185,7 @@ func _quarantine_actions() -> Array[Dictionary]:
 			"color": COLOR_GREEN,
 			"icon": icon_unlock,
 			"tooltip": "Unlock and restore",
-			"warning": "Warning: Unlock and restore %d quarantined item(s) to their original path(s)?",
+			"warning": "Unlock and restore %d quarantined item(s)?",
 		},
 		{
 			"id": "whitelist",
@@ -194,6 +194,8 @@ func _quarantine_actions() -> Array[Dictionary]:
 			"color": COLOR_BLUE,
 			"icon": icon_whitelist,
 			"tooltip": "Unlock, restore, and add to whitelist",
+			"warning": "Unlock and whitelist %d quarantined item(s)?\n(will bypass virus scans in the future)",
+
 		},
 		{
 			"id": "delete",
@@ -202,7 +204,7 @@ func _quarantine_actions() -> Array[Dictionary]:
 			"color": COLOR_RED,
 			"icon": icon_delete,
 			"tooltip": "Delete permanently",
-			"warning": "Warning: Permanently delete %d quarantined item(s)?\nThis cannot be undone.",
+			"warning": "Warning: Permanently delete %d quarantined item(s)?\n(This cannot be undone)",
 		},
 	]
 

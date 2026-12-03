@@ -17,7 +17,7 @@ const MAIN_UI_SCENE = "res://main.tscn"
 @onready var btn_back: Button = $VBoxContainer/ActionToolbar/BtnBack
 
 const JSON_DB_PATH = "res://tools/fileIntegrityCheck/trusted_hashes.json"
-const ScheduleDialogScene = preload("res://tools/fileIntegrityCheck/schedule_dialog.tscn")
+const ScheduleDialogScene = preload("res://gui/screens/file_integrity/schedule_dialog.tscn")
 
 # IDs for the "More..." menu items
 const MENU_SELECT_TARGET := 0

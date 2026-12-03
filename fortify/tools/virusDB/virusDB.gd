@@ -52,7 +52,7 @@ func classify(hex: String) -> Dictionary:
 	return {"verdict": Verdict.CLEAN}
 
 
-func add_user_hash(hex: String, sig_name: String = "UserAdded") -> Error:
+func add_user_hash(hex: String, sig_name: String = "Blacklisted") -> Error:
 	var err := _add_exclusive(_user, USER_PATH, hex, sig_name)
 	if err == OK:
 		db_changed.emit()

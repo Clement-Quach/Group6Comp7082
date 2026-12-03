@@ -100,12 +100,7 @@ func addFileAsVirus() -> Error:
 		return ERR_SKIP
 
 	var path := str(result.get("path", ""))
-	if path.is_empty():
-		return ERR_FILE_NOT_FOUND
-	if virusDatabase == null:
-		return ERR_UNCONFIGURED
-
-	return virusDatabase.add_user_hash(hash_file(path))
+	return virusDatabase.add_user_hash(hash_file(path), path.get_file())
 
 
 func addFileAsException() -> Error:
@@ -118,12 +113,7 @@ func addFileAsException() -> Error:
 		return ERR_SKIP
 
 	var path := str(result.get("path", ""))
-	if path.is_empty():
-		return ERR_FILE_NOT_FOUND
-	if virusDatabase == null:
-		return ERR_UNCONFIGURED
-
-	return virusDatabase.add_whitelist_hash(hash_file(path))
+	return virusDatabase.add_whitelist_hash(hash_file(path), path.get_file())
 
 func updateDefinitions() -> void:
 	printToTerminal("Attempting to pull definition updates\n")
