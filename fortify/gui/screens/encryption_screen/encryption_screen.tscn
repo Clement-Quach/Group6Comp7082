@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://bmnx55m1087re" path="res://gui/screens/screen_base.gd" id="2_kmq4i"]
 [ext_resource type="StyleBox" uid="uid://baqq7axgjy1m3" path="res://gui/styleboxes/screen/screen_backgroud.tres" id="2_ry87o"]
 [ext_resource type="Script" uid="uid://cixfacpnr22vu" path="res://gui/screens/encryption_screen/btn_decrypt.gd" id="3_ry87o"]
-[ext_resource type="Script" uid="uid://db5n8cd2k7f8s" path="res://gui/screens/encryption_screen/Btn_encrypt.gd" id="4_p7inw"]
+[ext_resource type="Script" uid="uid://db5n8cd2k7f8s" path="res://gui/screens/encryption_screen/btn_encrypt.gd" id="4_p7inw"]
 [ext_resource type="Script" uid="uid://jk6sw25k21se" path="res://gui/parts/ui_terminal.gd" id="5_s3qtp"]
 
 [node name="ScreenBase" type="PanelContainer" unique_id=2128346782]

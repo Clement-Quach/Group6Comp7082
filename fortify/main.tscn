@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dxmacha68srts"]
 
-[ext_resource type="PackedScene" uid="uid://dq1a14dj1csci" path="res://gui/main/mainGui.tscn" id="1_ig7tw"]
+[ext_resource type="PackedScene" uid="uid://dq1a14dj1csci" path="res://gui/main_page/main_gui.tscn" id="1_ig7tw"]
 
 [node name="Main" type="Node" unique_id=1736893488]
 

@@ -4,8 +4,8 @@ class_name SystemSampler
 
 signal sample_ready(sample: Dictionary)
 
-const _WindowsBackend := preload("res://tools/performanceMetrics/sampler/windowsSampler.gd")
-const _LinuxBackend := preload("res://tools/performanceMetrics/sampler/linuxSampler.gd")
+const _WindowsBackend := preload("res://tools/metrics_tools/sampler/windowsSampler.gd")
+const _LinuxBackend := preload("res://tools/metrics_tools/sampler/linuxSampler.gd")
 
 var _mutex := Mutex.new()
 var _thread := Thread.new()

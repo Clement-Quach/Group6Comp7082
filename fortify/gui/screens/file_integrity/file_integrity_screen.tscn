@@ -1,0 +1,79 @@
+[gd_scene format=3 uid="uid://dij2e7oct2wjy"]
+
+[ext_resource type="StyleBox" uid="uid://baqq7axgjy1m3" path="res://gui/styleboxes/screen/screen_backgroud.tres" id="1_265es"]
+[ext_resource type="Script" uid="uid://n0vsryqt08ny" path="res://tools/file_integrity_tools/ui_connector.gd" id="1_nr1vn"]
+[ext_resource type="Script" uid="uid://bmnx55m1087re" path="res://gui/screens/screen_base.gd" id="2_265es"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_c42ea"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1cqp0"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_60n8q"]
+
+[node name="ScreenBase" type="PanelContainer" unique_id=1884418949]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = ExtResource("1_265es")
+script = ExtResource("2_265es")
+panel_style_override = ExtResource("1_265es")
+metadata/_custom_type_script = "uid://bmnx55m1087re"
+
+[node name="FileIntegrityDashboard" type="Control" parent="." unique_id=1817035051]
+layout_mode = 2
+script = ExtResource("1_nr1vn")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="FileIntegrityDashboard" unique_id=1280536944]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ActionToolbar" type="HBoxContainer" parent="FileIntegrityDashboard/VBoxContainer" unique_id=1366972756]
+custom_minimum_size = Vector2(0, -20)
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="BtnAddFile" type="Button" parent="FileIntegrityDashboard/VBoxContainer/ActionToolbar" unique_id=1659850418]
+layout_mode = 2
+theme_override_styles/hover = SubResource("StyleBoxFlat_c42ea")
+text = "Add File"
+
+[node name="BtnRunVerification" type="Button" parent="FileIntegrityDashboard/VBoxContainer/ActionToolbar" unique_id=1820321077]
+layout_mode = 2
+theme_override_styles/hover = SubResource("StyleBoxFlat_1cqp0")
+text = "Run Verification"
+
+[node name="DropdownAlgorithm" type="OptionButton" parent="FileIntegrityDashboard/VBoxContainer/ActionToolbar" unique_id=2134946619]
+layout_mode = 2
+selected = 0
+item_count = 3
+popup/item_0/text = "SHA256"
+popup/item_0/id = 0
+popup/item_1/text = "SHA1"
+popup/item_1/id = 1
+popup/item_2/text = "MD5"
+popup/item_2/id = 2
+
+[node name="BtnSchedule" type="Button" parent="FileIntegrityDashboard/VBoxContainer/ActionToolbar" unique_id=1298955122]
+layout_mode = 2
+theme_override_styles/hover = SubResource("StyleBoxFlat_60n8q")
+text = "Schedule"
+
+[node name="MenuButton" type="MenuButton" parent="FileIntegrityDashboard/VBoxContainer/ActionToolbar" unique_id=643868178]
+layout_mode = 2
+text = "More..."
+
+[node name="VerificationResultsTree" type="Tree" parent="FileIntegrityDashboard/VBoxContainer" unique_id=212109674]
+layout_mode = 2
+size_flags_vertical = 3
+tooltip_text = "Reault"
+
+[node name="TargetSelectorDialog" type="FileDialog" parent="FileIntegrityDashboard/VBoxContainer" unique_id=2077221823]
+oversampling_override = 1.0

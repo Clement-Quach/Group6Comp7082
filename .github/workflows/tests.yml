@@ -28,6 +28,7 @@ jobs:
           godot --headless --path fortify \
             -s addons/gut/gut_cmdln.gd \
             -gdir=res://unit/main_tests \
+            -ginclude_subdirs \
             -gexit \
             -gjunit_xml_file=res://gut-results.xml
 
@@ -56,5 +57,5 @@ jobs:
         run: python -m pip install pytest
 
       - name: Run scheduler tests
-        working-directory: fortify/tools/fileIntegrityCheck/scheduler
+        working-directory: fortify/tools/file_integrity_tools/scheduler
         run: python -m pytest -q

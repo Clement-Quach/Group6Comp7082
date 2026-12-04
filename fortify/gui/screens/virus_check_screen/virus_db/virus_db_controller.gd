@@ -1,5 +1,5 @@
 @tool
-class_name VirusDBController
+class_name VirusDbController
 extends Node
 
 signal close_requested
@@ -175,7 +175,7 @@ func _db_actions() -> Array[Dictionary]:
 			"color": COLOR_RED,
 			"icon": icon_remove,
 			"tooltip": "Remove hash entry",
-			"warning": "Warning: Remove %d hash entry(ies) from the active database?\nThis cannot be undone.",
+			"warning": "Remove %d hash(es) from the active database?\n(This cannot be undone)",
 		},
 	]
 

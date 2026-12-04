@@ -34,7 +34,7 @@ metadata/_custom_type_script = "uid://bmnx55m1087re"
 layout_mode = 2
 theme_type_variation = &"PopupUIPanel"
 theme_override_styles/panel = SubResource("StyleBoxFlat_2p35i")
-title = "Hash Lists (Whitelist & Personal)"
+title = "Hash Database"
 navigate_location = ""
 
 [node name="Layout" parent="UIPanel" index="0" unique_id=2089417713]
@@ -42,7 +42,7 @@ theme_override_constants/separation = 10
 
 [node name="TitleLabel" parent="UIPanel/Layout/HeaderBar/HeaderRow" parent_id_path=PackedInt32Array(927202797, 1605121283) index="0" unique_id=1816515254]
 theme_override_font_sizes/font_size = 32
-text = "Hash Lists (Whitelist & Personal)"
+text = "Hash Database"
 
 [node name="VirusDBController" type="Node" parent="UIPanel/Layout/BodyContainer" parent_id_path=PackedInt32Array(927202797, 106130896) index="0" unique_id=1656693256 node_paths=PackedStringArray("panel")]
 script = ExtResource("4_qgih2")

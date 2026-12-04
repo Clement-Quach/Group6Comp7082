@@ -7,8 +7,8 @@ extends GutTest
 ## written. The local DB is backed up before the tests and restored afterwards. All test files and logs
 ## live in a throw-away folder under user://.
 
-const FIM = preload("res://tools/fileIntegrityCheck/file_integrity_manager.gd")
-const HashGen = preload("res://tools/fileIntegrityCheck/hash_generator.gd")
+const FIM = preload("res://tools/file_integrity_tools/file_integrity_manager.gd")
+const HashGen = preload("res://tools/file_integrity_tools/hash_generator.gd")
 
 # SHA-256 / SHA-1 / MD5 of the text "abc" (well-known test vectors)
 const ABC_SHA256 := "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"

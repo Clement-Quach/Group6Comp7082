@@ -1,10 +1,10 @@
 @tool
-class_name VirusDBPopup
+class_name VirusDbPopup
 extends ScreenBase
 
 signal closed
 
-@export var _controller: VirusDBController
+@export var _controller: VirusDbController
 
 
 func _ready() -> void:

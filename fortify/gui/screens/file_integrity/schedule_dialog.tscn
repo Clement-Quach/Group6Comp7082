@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://tq3j36ml47gl"]
+
+[ext_resource type="Script" uid="uid://pkehx174mp8" path="res://tools/file_integrity_tools/schedule_dialog.gd" id="1_sched"]
+
+[node name="ScheduleDialog" type="ConfirmationDialog" unique_id=1141540082]
+oversampling_override = 1.0
+title = "Schedule Integrity Check"
+position = Vector2i(0, 36)
+size = Vector2i(640, 600)
+script = ExtResource("1_sched")
