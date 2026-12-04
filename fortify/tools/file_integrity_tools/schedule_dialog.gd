@@ -27,8 +27,9 @@ var _file_dialog: FileDialog
 func _ready() -> void:
 	title = "Schedule Integrity Check"
 	ok_button_text = "Save"
-	size = Vector2i(640, 600)
-	min_size = Vector2i(520, 460)
+	dialog_hide_on_ok = false   # we close it ourselves, only when validation passes
+	size = Vector2i(640, 640)
+	min_size = Vector2i(520, 560)
 	confirmed.connect(_on_confirmed)
 	about_to_popup.connect(_on_about_to_popup)
 	_build_ui()
@@ -121,7 +122,9 @@ func _build_ui() -> void:
 	error_label = Label.new()
 	error_label.modulate = Color(1, 0.4, 0.4)
 	error_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	error_label.visible = false
+	# Always visible with reserved height, so showing an error never changes the layout
+	# (a layout change pushed the Save/Cancel buttons out of the dialog).
+	error_label.custom_minimum_size.y = 44
 	root.add_child(error_label)
 
 func _add_path_row(parent: VBoxContainer, label_text: String, browse_cb: Callable) -> LineEdit:
@@ -191,7 +194,7 @@ func _on_file_dialog_dir(_path: String) -> void:
 # ───────────────────────── Load / save ─────────────────────────
 
 func _on_about_to_popup() -> void:
-	error_label.visible = false
+	error_label.text = ""
 	_load_existing()
 
 func _load_existing() -> void:
@@ -241,8 +244,8 @@ func _apply_to_ui(data: Dictionary) -> void:
 
 func _on_confirmed() -> void:
 	if not _validate_and_show():
-		call_deferred("popup_centered")   # dialog already closed → reopen
-		return
+		return   # dialog stays open (dialog_hide_on_ok = false) so the error is visible
+	hide()
 	var data := _collect_data()
 	_write_json(data)
 	print("Schedule saved to: ", ProjectSettings.globalize_path(SCHEDULE_JSON_PATH))
@@ -281,7 +284,6 @@ func _validate_and_show() -> bool:
 	if not _is_valid_time(time_edit.text.strip_edges()):
 		err = "Time must be HH:MM in 24-hour format (e.g. 02:30)."
 	error_label.text = err
-	error_label.visible = not err.is_empty()
 	return err.is_empty()
 
 func _is_valid_time(s: String) -> bool:
