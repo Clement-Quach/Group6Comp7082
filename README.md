@@ -168,9 +168,7 @@ fortify/
 
 ---
 
-## Known issues (DRAFT)
-
-These are the problems and limits that remain in the current build. Items fixed earlier are listed under [Resolved issues](#resolved-issues).
+## Known issues 
 
 ### Open defects
 
