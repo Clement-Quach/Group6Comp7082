@@ -166,6 +166,8 @@ fortify/
   addons/gut/           GUT test framework (third party)
 ```
 
+For the official remote virus hash database, see: https://github.com/RyanC1/malware-hash-db
+
 ---
 
 ## Known issues 
