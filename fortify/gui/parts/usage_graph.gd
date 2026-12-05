@@ -1,6 +1,12 @@
 @tool
 extends Control
 class_name UsageGraph
+## Dual-series time-series line graph for CPU and RAM usage with markers and hover/selection.
+##
+## Plots up to two percentage series (`CPU` and `RAM`) over time in `@tool`
+## and runtime modes, rendering horizontal/vertical gridlines, reference
+## markers, selection highlights, interactive hover callouts, and optional
+## click selection while emitting `hovered` and `clicked`.
 
 signal hovered(index: int)
 signal clicked(index: int)
@@ -13,8 +19,10 @@ const GOOD_COLOR := Color(0.35, 0.90, 0.45)
 const BAD_COLOR := Color(1.00, 0.35, 0.35)
 const WARN_COLOR := Color(0.95, 0.78, 0.25)
 const FONT_SIZE := 10
+# Minimum vertical spacing in pixels between adjusted marker labels.
 const LABEL_MIN_GAP := 12.0
 
+# Maximum sample points supported by the graph; not enforced inside this class.
 @export var max_points := 60
 @export var y_max := 100.0
 @export var left_margin := 32.0
@@ -40,6 +48,10 @@ static func _local_offset_seconds() -> int:
 	return int(Time.get_time_zone_from_system().get("bias", 0)) * 60
 
 
+## Converts a Unix timestamp in seconds to a local `"HH:MM:SS"` clock string.
+##
+## Applies the system timezone bias from `_local_offset_seconds()` before
+## formatting hours, minutes, and seconds with leading zeros.
 static func format_clock(unix_sec: float) -> String:
 	var local_unix := int(unix_sec) + _local_offset_seconds()
 	var d := Time.get_datetime_dict_from_unix_time(local_unix)
@@ -81,6 +93,11 @@ func set_selectable(enabled: bool) -> void:
 	selectable = enabled
 
 
+## Sets values and color for series `0` (CPU) or `1` (RAM) and redraws.
+##
+## Logs a warning and leaves state unchanged if `index` is anything other than
+## `0` or `1`; clamps `_hover` and `_selected` to the new `_cpu` length before
+## queuing a redraw.
 func set_series(index: int, values: PackedFloat32Array, color: Color) -> void:
 	if index == 0:
 		_cpu = values
@@ -101,6 +118,10 @@ func set_data(times: PackedFloat64Array, cpu: PackedFloat32Array, ram: PackedFlo
 	_clamp_and_redraw()
 
 
+## Populates timestamps and CPU/RAM series from an array of sample dictionaries.
+##
+## Reads `"t"` (required), `"cpu"` (defaults to `0.0`), and `"ram"` (defaults
+## to `0.0`) from each dictionary in `samples`, then delegates to `set_data`.
 func set_samples(samples: Array) -> void:
 	var n := samples.size()
 	var times := PackedFloat64Array()

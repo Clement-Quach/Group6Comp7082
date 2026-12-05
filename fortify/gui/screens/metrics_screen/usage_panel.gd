@@ -2,10 +2,15 @@
 extends Control
 class_name UsagePanel
 ## Detailed CPU / RAM usage and top-process table inside a scene-backed UIPanel.
+##
+## Combines a `ProcessTable` and an interactive `UsageGraph` inside a discovered
+## `UIPanel`, supporting live updates or time-pinned snapshot inspection from
+## `ToolMain` long metric samples alongside error and empty states.
 
 const MAX_TOP_PROCS := 10
 const CPU_CELL_W := 72.0
 const RAM_CELL_W := 82.0
+# Fixed width in pixels of the left column holding `ProcessTable`.
 const LEFT_COL_WIDTH := 400.0
 
 var _connected := false
@@ -206,6 +211,11 @@ func _on_table_sort_changed(_metric: String) -> void:
 	_update_view(ToolMain.getLongMetricSamples())
 
 
+## Pins inspection to the sample timestamp at graph index `i` and refreshes view.
+##
+## No-ops in editor mode, when metrics are unavailable, or when `i` is out of
+## range of `ToolMain.getLongMetricSamples()`; sets `_pinned_t` to `samples[i]["t"]`
+## and calls `_update_view`.
 func _on_graph_clicked(i: int) -> void:
 	if Engine.is_editor_hint() or ToolMain.isMetricsUnavailable():
 		return
@@ -261,6 +271,11 @@ func _refresh_long() -> void:
 	_update_view(samples)
 
 
+## Resolves the active sample index for `samples`, honoring `_pinned_t` if found.
+##
+## Returns `-1` when `samples` is empty; searches backward for an entry matching
+## `_pinned_t` and clears `_pinned_t` to `-1.0` if no longer present, or
+## defaults to the latest sample index `samples.size() - 1`.
 func _view_index(samples: Array) -> int:
 	if samples.is_empty():
 		return -1
@@ -272,6 +287,11 @@ func _view_index(samples: Array) -> int:
 	return samples.size() - 1
 
 
+## Refreshes graph selection, chips, mode pill, and process table for `samples`.
+##
+## Resets chips and table and hides the mode pill when `_view_index(samples)`
+## is negative; otherwise displays either a pinned snapshot badge with clock
+## time or `"LIVE"` and populates `ProcessTable` from `"top_cpu"` or `"top_ram"`.
 func _update_view(samples: Array) -> void:
 	var idx := _view_index(samples)
 	var pinned := _pinned_t >= 0.0

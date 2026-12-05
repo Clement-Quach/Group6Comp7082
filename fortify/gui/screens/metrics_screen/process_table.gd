@@ -1,7 +1,11 @@
 @tool
 extends VBoxContainer
 class_name ProcessTable
-## Sortable process list with inline CPU / RAM usage bars.
+## Sortable process list with inline CPU and RAM usage bars.
+##
+## Displays ranked process entries with proportional bar cells, sortable
+## column headers, empty-state messaging, and editor preview data in `@tool`
+## mode while emitting `sort_changed(metric)` when the active sort changes.
 
 signal sort_changed(metric: String)
 
@@ -55,6 +59,11 @@ var _has_runtime_data := false
 
 
 class BarCell extends Control:
+	## Proportional usage bar cell with right-aligned metric text.
+	##
+	## Draws a rounded background track, a scaled fill bar when width is at
+	## least `MIN_BAR_W`, and right-aligned text in `@tool` and runtime modes.
+
 	const BAR_HEIGHT := 16.0
 	const FONT_SIZE := 11
 	const MIN_BAR_W := 2.0
@@ -74,6 +83,9 @@ class BarCell extends Control:
 		_bg.set_corner_radius_all(3)
 		_fill.set_corner_radius_all(3)
 
+	## Updates bar fraction, label text, accent color, and emphasis state.
+	##
+	## Clamps `frac` to `[0.0, 1.0]` and queues a redraw.
 	func set_cell(frac: float, text: String, color: Color, strong: bool) -> void:
 		_frac = clampf(frac, 0.0, 1.0)
 		_text = text
@@ -98,11 +110,20 @@ class BarCell extends Control:
 
 
 class ProcRow extends PanelContainer:
+	## Single process row displaying rank, process name, and CPU/RAM bar cells.
+	##
+	## Formats byte counts into binary IEC units (`B` through `TB`) and scales
+	## each row's bar relative to the current list's maximum CPU and RAM values.
+
 	var _rank: Label
 	var _name: Label
 	var _cpu_cell: BarCell
 	var _ram_cell: BarCell
 
+	## Formats `b` bytes into a human-readable string using 1024-based units.
+	##
+	## Scales `b` across `"B"`, `"KB"`, `"MB"`, `"GB"`, and `"TB"` up to the
+	## last unit and returns a `"%.1f <unit>"` string.
 	static func format_bytes(b: float) -> String:
 		var units := ["B", "KB", "MB", "GB", "TB"]
 		var i := 0
@@ -148,6 +169,10 @@ class ProcRow extends PanelContainer:
 		_ram_cell = BarCell.new(ram_w)
 		h.add_child(_ram_cell)
 
+	## Populates row rank, name, tooltip, and normalized CPU/RAM bar cells.
+	##
+	## Divides `cpu_percent` by `maxf(cpu_max, 1.0)` and `ram_bytes` by
+	## `maxf(ram_max, 1.0)`, highlighting the cell matching `active_sort`.
 	func set_proc(rank: int, p: Dictionary, cpu_max: float, ram_max: float, active_sort: String) -> void:
 		_rank.text = str(rank)
 		_name.text = str(p.get("name", "?"))
@@ -320,12 +345,19 @@ func _on_sort_pressed(key: String) -> void:
 	sort_metric = key
 
 
+## Sets the empty-state label text shown when no process rows are displayed.
+##
+## Ensures the UI is built first and updates `_empty_lbl.text` if valid.
 func set_empty_message(message: String) -> void:
 	_build_once()
 	if is_instance_valid(_empty_lbl):
 		_empty_lbl.text = message
 
 
+## Displays up to `max_rows` process entries and marks runtime data as active.
+##
+## Ensures the UI is built first, sets `_has_runtime_data` outside editor
+## mode, and updates visible rows and normalization bounds via `_apply_processes`.
 func set_processes(procs: Array) -> void:
 	_build_once()
 	if not Engine.is_editor_hint():

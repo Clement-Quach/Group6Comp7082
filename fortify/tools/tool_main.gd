@@ -2,6 +2,8 @@ extends Node
 ##The main controller of system. All tools are children of tool_main and are attatched via export.
 ##Its primary job is a connector between the GUI and the tool. It takes user input and morphs it into
 ##something the tool can use.
+##Due to the nature of this class wrapping the function of each tool, to see the description of the
+##function look at the documentation of the wrapped function itself
 class_name tool_main
 
 ##Establishes a signal for the GUI to listen to.

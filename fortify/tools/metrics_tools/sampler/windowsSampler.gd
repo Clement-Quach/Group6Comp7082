@@ -1,12 +1,23 @@
-extends RefCounted
 class_name _WindowsSampler
-## Sampling function for windows systems
+extends RefCounted
+## Samples system and per-process CPU and RAM usage on Windows.
+##
+## Spawns a long-lived background PowerShell worker over piped stdio to read
+## aggregate CPU and per-process CPU deltas and working set memory, while
+## querying physical and free memory natively via Godot. Rebuilds the worker
+## if it exits or stops responding, and supports clean shutdown.
 
-## To obtain CPU usage, a powershell process must be spawned as godot has no native way of obtaining it
+# Startup timeout in milliseconds waiting for the PowerShell worker to print
+# READY.
 const _PS_STARTUP_TIMEOUT_MSEC := 20000
 
-## Accepts console input and runs Sample(n). Does not return total RAM
-## as Godot obtains physical/free memory natively.
+## Embedded PowerShell worker script for Windows CPU and process sampling.
+##
+## Initializes a BelowNormal-priority worker using a total CPU performance
+## counter, takes a 100 ms baseline sample, prints READY, and loops on stdin
+## line counts (`n`) to output compressed JSON with `cpu_percent`, `top_cpu`,
+## and `top_ram` (grouped by process name above PID 4), or `error` on failure.
+## Excludes system-wide RAM totals because Godot supplies those natively.
 const _PS_SCRIPT := """
 $ErrorActionPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
@@ -88,13 +99,17 @@ var _ps_stderr: FileAccess
 var _closing := false
 
 
-# Closes the powershell connection, preventing it from opening again
 func shutdown() -> void:
 	_closing = true
 	_kill_powershell()
 
 
-## Gives total CPU and RAM usage, as well as CPU and RAM for the top n process names
+## Queries system CPU/RAM and top `n` process groups via the PowerShell worker.
+##
+## Sends `n` to the worker and parses its JSON response; returns `{"error":
+## String}` if PowerShell cannot start, stops responding (also killing the
+## worker), or reports a script error. Otherwise merges native `OS.get_memory_info`
+## RAM metrics and normalizes integer fields in `top_cpu` and `top_ram`.
 func collect(n: int) -> Dictionary:
 	if not _ensure_powershell():
 		return {"error": "Could not start PowerShell"}
@@ -118,7 +133,11 @@ func collect(n: int) -> Dictionary:
 	}
 
 
-## Ensures consistency with _LinuxSampler after JSON round-trip
+## Coerces JSON-decoded numeric fields in process entries back to integers.
+##
+## Mutates and returns `entries`, converting `ram_bytes`, optional `count`, and
+## each element of optional `pids` arrays to `int` for consistency with
+## `_LinuxSampler`.
 func _fix_ints(entries: Array) -> Array:
 	for e in entries:
 		e["ram_bytes"] = int(e["ram_bytes"])
@@ -132,7 +151,6 @@ func _fix_ints(entries: Array) -> Array:
 	return entries
 
 
-## Ensure the powershell is open
 func _ensure_powershell() -> bool:
 	if _closing:
 		return false
@@ -155,7 +173,10 @@ func _ensure_powershell() -> bool:
 	return false
 
 
-## Read the response from the powershell
+## Polls `_ps_stdio` until a non-empty line arrives or timeout/exit occurs.
+##
+## When `timeout_msec` is greater than 0, stops waiting after that duration;
+## returns `""` if `_closing`, the process exits, or the timeout expires.
 func _ps_read_line(timeout_msec := 0) -> String:
 	var deadline := Time.get_ticks_msec() + timeout_msec
 	while not _closing:

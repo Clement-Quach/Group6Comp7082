@@ -1,5 +1,6 @@
 extends Control
 
+# Route ID where `shared_terminal` is shown and attached to the active view.
 const TERMINAL_ROUTE := "dashboard"
 
 @export var content_container: Control
@@ -16,6 +17,12 @@ func _ready() -> void:
 	Navigation.navigate_to("dashboard")
 
 
+## Replaces the active route view and toggles/attaches the shared terminal.
+##
+## Reparents `shared_terminal` to `fallback_terminal_parent` and queues the
+## previous view for deletion before instantiating `route_id`'s scene into
+## `content_container`; shows `shared_terminal` on `TERMINAL_ROUTE` and calls
+## `attach_terminal` on the new view if available.
 func _on_route_changed(route_id: String, _title: String) -> void:
 	if _active_view != null:
 		if shared_terminal != null and is_instance_valid(shared_terminal):

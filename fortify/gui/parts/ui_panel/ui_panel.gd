@@ -1,7 +1,14 @@
 @tool
 class_name UIPanel
 extends PanelContainer
+## Styled panel container with a configurable header bar, navigation, and content slots.
+##
+## Applies theme styleboxes, padding, header height, title font size, and
+## spacing overrides from `theme_type_variation` or `THEME_TYPE` in `@tool` and
+## runtime modes, supports click navigation on the header, and exposes slot
+## helpers for header and body controls.
 
+# Fallback theme type name used when `theme_type_variation` is empty.
 const THEME_TYPE := &"UIPanel"
 
 @export var title: String = "Section":
@@ -48,7 +55,10 @@ const THEME_TYPE := &"UIPanel"
 var _syncing := false
 
 
-## Helper for child nodes anywhere inside the panel to locate their owning UIPanel.
+## Walks up ancestors from `from` to find the nearest `UIPanel`, or `null`.
+##
+## Starts at `from.get_parent()` when `from` is non-null and returns `null` if
+## no enclosing `UIPanel` ancestor is found.
 static func find_panel(from: Node) -> UIPanel:
 	var current := from.get_parent() if from != null else null
 	while current != null:
@@ -101,7 +111,6 @@ func _apply_theme_defaults() -> void:
 
 	var lookup := _lookup_type()
 
-	# 1. Outer Panel Style & Optional Padding Override
 	var base_style: StyleBox = get_theme_stylebox(&"panel", lookup) if has_theme_stylebox(&"panel", lookup) else null
 	var effective_padding := padding_override if padding_override >= 0 else (
 		get_theme_constant(&"padding", lookup) if has_theme_constant(&"padding", lookup) else -1
@@ -119,7 +128,6 @@ func _apply_theme_defaults() -> void:
 	else:
 		remove_theme_stylebox_override(&"panel")
 
-	# 2. Header Bar Style & Height
 	if has_theme_stylebox(&"header_panel", lookup):
 		_header_bar.add_theme_stylebox_override(&"panel", get_theme_stylebox(&"header_panel", lookup))
 	else:
@@ -132,7 +140,6 @@ func _apply_theme_defaults() -> void:
 	else:
 		_header_bar.custom_minimum_size.y = 0.0
 
-	# 3. Header Title Font Size & Spacing
 	if has_theme_font_size(&"title_font_size", lookup):
 		_title_label.add_theme_font_size_override(&"font_size", get_theme_font_size(&"title_font_size", lookup))
 	else:
@@ -143,7 +150,6 @@ func _apply_theme_defaults() -> void:
 	else:
 		_header_row.remove_theme_constant_override(&"separation")
 
-	# 4. Separation Between Header and Body
 	if _layout != null:
 		if has_theme_constant(&"body_separation", lookup):
 			_layout.add_theme_constant_override(&"separation", get_theme_constant(&"body_separation", lookup))
@@ -153,8 +159,6 @@ func _apply_theme_defaults() -> void:
 	_syncing = false
 
 
-# --- Public Slot APIs ---
-
 func add_next_to_title(control: Control) -> void:
 	_attach_to(header_left, control)
 
@@ -163,6 +167,10 @@ func add_to_right(control: Control) -> void:
 	_attach_to(header_right, control)
 
 
+## Attaches `control` into `body`, optionally expanding it horizontally and vertically.
+##
+## No-ops when `control` is null; sets horizontal and vertical expand-fill
+## size flags when `expand_fill` is true before delegating to `_attach_to`.
 func add_content(control: Control, expand_fill: bool = true) -> void:
 	if control == null:
 		return

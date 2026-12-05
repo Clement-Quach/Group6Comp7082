@@ -21,9 +21,12 @@ class_name SignatureStore
 const MAGIC := "VHDB"
 const VERSION := 2
 const HASH_BYTES := 32
+# Fixed binary header size: 4-byte magic plus four 32-bit unsigned integers.
 const HEADER_BYTES := 20
+# Initial power-of-two slot capacity; kept at <= 50% load for short probes.
 const INITIAL_CAPACITY := 1024
 
+# Sentinel slot value indicating an unoccupied open-addressing bucket.
 const SLOT_EMPTY := -1
 
 var _hashes := PackedByteArray()
@@ -32,9 +35,9 @@ var _sources := PackedInt32Array()
 var _added := PackedInt64Array()
 var _slots := PackedInt32Array()
 var _strings := PackedStringArray()
-var _string_ids: Dictionary = {}   # String -> index in _strings
+var _string_ids: Dictionary = {}
 
-var _mask := INITIAL_CAPACITY - 1  # _slots.size() - 1, cached for the hot path
+var _mask := INITIAL_CAPACITY - 1
 
 var read_only:bool
 
@@ -43,8 +46,12 @@ func _init(p_read_only:bool = true) -> void:
 	_rebuild_slots(INITIAL_CAPACITY)
 
 
-## Add a hash directly (hex string). Returns OK, ERR_INVALID_PARAMETER if the
-## hash is malformed, or ERR_ALREADY_EXISTS if it's already in the DB.
+## Add a hash directly (hex string) with metadata.
+##
+## Returns `ERR_UNAUTHORIZED` if `read_only`, `ERR_INVALID_PARAMETER` if
+## `hex` is malformed, or `ERR_ALREADY_EXISTS` if already present. Defaults
+## `added_unix` to the current system time when negative, grows the slot table
+## above 50% load, and returns `OK` on insert.
 func add_hash(hex: String, sig_name: String, source: String = "manual", added_unix: int = -1) -> Error:
 	if read_only:
 		return ERR_UNAUTHORIZED
@@ -56,7 +63,6 @@ func add_hash(hex: String, sig_name: String, source: String = "manual", added_un
 	if added_unix < 0:
 		added_unix = int(Time.get_unix_time_from_system())
 
-	# Keep load <= 50% so probe chains stay short
 	if (_names.size() + 1) * 2 > _slots.size():
 		_rebuild_slots(_slots.size() * 2)
 
@@ -73,6 +79,11 @@ func add_hash(hex: String, sig_name: String, source: String = "manual", added_un
 	return OK
 
 
+## Remove a hash entry and keep packed arrays dense.
+##
+## Returns `false` if `read_only`, `hex` is invalid/missing, or removal fails;
+## otherwise shifts subsequent probe entries, moves the last entry into the
+## vacated index, shrinks arrays, and returns `true`.
 func remove_hash(hex: String) -> bool:
 	if read_only:
 		return false
@@ -83,7 +94,6 @@ func remove_hash(hex: String) -> bool:
 	var last := _names.size() - 1
 	_delete_slot(slot)
 	if e != last:
-		# Move the last entry into the hole so the arrays stay dense
 		var last_raw := _hashes.slice(last * HASH_BYTES, (last + 1) * HASH_BYTES)
 		_slots[_find_slot(last_raw)] = e
 		for k in 4:
@@ -119,7 +129,6 @@ func size() -> int:
 	return _names.size()
 	
 
-# Add to SignatureStore:
 func get_entries() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var count := _names.size()
@@ -138,6 +147,11 @@ func get_entries() -> Array[Dictionary]:
 # Persistence
 # ---------------------------------------------------------------------------
 
+## Stream-writes the database and trailing SHA-256 to a temp file, then renames.
+##
+## Returns `ERR_UNAUTHORIZED` if `read_only`, `FileAccess.get_open_error()` if
+## the temp file cannot be opened, or a write/rename `Error` code; existing
+## data is preserved on failure and the full DB is not duplicated in memory.
 func save_db(path: String) -> Error:
 	if read_only:
 		return ERR_UNAUTHORIZED
@@ -157,9 +171,6 @@ func save_db(path: String) -> Error:
 
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path.get_base_dir()))
 
-	# Write to a temp file first, then rename, so a crash mid-write can't
-	# corrupt the existing database. The checksum is computed while streaming,
-	# so the whole database is never duplicated in memory.
 	var tmp_path := path + ".tmp"
 	var file := FileAccess.open(tmp_path, FileAccess.WRITE)
 	if file == null:
@@ -187,8 +198,11 @@ func save_db(path: String) -> Error:
 	)
 
 
-## Replaces the in-memory database with the one on disk. On any error the
-## current in-memory contents are left untouched.
+## Validates and loads a database file into memory without mutating on error.
+##
+## Returns `ERR_FILE_NOT_FOUND` if missing, `ERR_FILE_UNRECOGNIZED` for bad
+## magic/version, `ERR_FILE_CORRUPT` for invalid sizes/lengths or SHA-256
+## mismatch, or `FileAccess.get_open_error()` on open failure; returns `OK`.
 func load_db(path: String) -> Error:
 	if not FileAccess.file_exists(path):
 		return ERR_FILE_NOT_FOUND
@@ -210,7 +224,6 @@ func load_db(path: String) -> Error:
 	var capacity := header.decode_u32(12)
 	var strtab_len := header.decode_u32(16)
 
-	# Validate sizes BEFORE allocating anything based on them
 	if capacity < 2 or (capacity & (capacity - 1)) != 0 or capacity <= count:
 		return ERR_FILE_CORRUPT
 	var expected := HEADER_BYTES + strtab_len + count * (HASH_BYTES + 4 + 4 + 8) + capacity * 4 + HASH_BYTES
@@ -252,7 +265,9 @@ func load_db(path: String) -> Error:
 	return OK
 
 
-## HashingContext.update() can reject empty input, so empty chunks are skipped.
+## Writes non-empty bytes to `file` while feeding them into `ctx`.
+##
+## Skips empty chunks because `HashingContext.update()` can reject empty input.
 func _write_chunk(file: FileAccess, ctx: HashingContext, chunk: PackedByteArray) -> void:
 	if chunk.is_empty():
 		return
@@ -260,6 +275,9 @@ func _write_chunk(file: FileAccess, ctx: HashingContext, chunk: PackedByteArray)
 	file.store_buffer(chunk)
 
 
+## Reads `length` bytes from `file` and updates `ctx` with non-empty data.
+##
+## Returns an empty `PackedByteArray` when `length` is not positive.
 func _read_chunk(file: FileAccess, ctx: HashingContext, length: int) -> PackedByteArray:
 	if length <= 0:
 		return PackedByteArray()
@@ -295,7 +313,6 @@ func _find_slot(raw: PackedByteArray) -> int:
 		var e := _slots[i]
 		if e == SLOT_EMPTY:
 			return -1
-		# cheap 4-byte compare first, full 32-byte compare only on a prefix match
 		if _hashes.decode_u32(e * HASH_BYTES) == key \
 				and _hashes.slice(e * HASH_BYTES, (e + 1) * HASH_BYTES) == raw:
 			return i
@@ -303,8 +320,10 @@ func _find_slot(raw: PackedByteArray) -> int:
 	return -1
 
 
-## Linear-probing delete without tombstones: walk the rest of the probe chain
-## and shift back any entry whose home position lets it fill the hole.
+## Removes slot `i` in a linear-probing table without tombstones.
+##
+## Walks subsequent entries in the probe cluster and shifts back any entry whose
+## home slot can reach the open slot, keeping probe chains unbroken.
 func _delete_slot(i: int) -> void:
 	var j := i
 	for _step in _slots.size():

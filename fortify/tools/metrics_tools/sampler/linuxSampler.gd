@@ -1,16 +1,19 @@
 extends RefCounted
 class_name _LinuxSampler
-## Sampling function for linux systems
+## Samples system and per-process CPU and RAM usage on Linux.
+##
+## _LinuxSampler reads /proc/stat and /proc/<pid>/stat to compute delta
+## CPU percentages and resident memory in bytes, grouping processes by name
+## and ranking top consumers. It performs a 100 ms warm-up sample when prior
+## tick baselines are missing.
 
-## n = 0
 var _prev_total := 0
 var _prev_idle := 0
 
-## n > 0
 var _prev_proc_total := 0
 var _prev_ticks := {}
 
-## fallback page size
+# Fallback memory page size in bytes when `getconf PAGESIZE` fails.
 var _page_size := 4096
 
 
@@ -22,7 +25,12 @@ func _init() -> void:
 			_page_size = v
 
 
-## Gives total CPU and RAM usage, as well as CPU and RAM for the top n process names
+## Samples system CPU/RAM and optionally top `n` process groups by CPU and RAM.
+##
+## Runs a warm-up scan and 100 ms delay if system ticks or (when `n` greater
+## than 0) process tick baselines are uninitialized. Returns a dictionary with
+## `cpu_percent`, `ram_total_bytes`, `ram_used_bytes`, `top_cpu`, and
+## `top_ram`, or `{"error": String}` if `/proc/stat` cannot be read/parsed.
 func collect(n: int) -> Dictionary:
 	if _prev_total == 0 or (n > 0 and _prev_proc_total == 0):
 		_scan(n)
@@ -63,7 +71,11 @@ func _scan(n: int) -> Dictionary:
 	return result
 
 
-## Gives total CPU ticks and time spent idle
+## Reads total and idle CPU jiffies from `/proc/stat`.
+##
+## Sums up to the first eight tick columns as `total` and adds columns 4 and 5
+## (idle and iowait) as `idle`. Returns `{"error": String}` if `/proc/stat` is
+## unreadable or has fewer than six whitespace-separated fields.
 func _read_system_cpu() -> Dictionary:
 	var f := FileAccess.open("/proc/stat", FileAccess.READ)
 	if f == null:
@@ -81,7 +93,12 @@ func _read_system_cpu() -> Dictionary:
 	return {"total": total, "idle": idle}
 
 
-## Gives list of current processes, their cpu and ram usage, and updates _prev_ticks and _prev_proc_total
+## Scans `/proc` for numeric PIDs and computes per-process CPU and RAM usage.
+##
+## Uses `_prev_proc_total` and `_prev_ticks` to calculate delta CPU
+## percentages and updates both baselines with the current sample. Returns an
+## array of process dictionaries containing `pid`, `name`, `cpu_percent`, and
+## `ram_bytes`.
 func _scan_processes(total: int) -> Array:
 	var d_total := total - _prev_proc_total
 	var have_prev := _prev_proc_total > 0 and d_total > 0
@@ -115,7 +132,12 @@ func _scan_processes(total: int) -> Array:
 	return procs
 
 
-## Reads the actual CPU ticks and RAM usage of a single process
+## Reads CPU ticks and resident set size (in pages) for one `/proc/<pid>/stat` file.
+##
+## Locates the comm field between `(` and `)` to avoid space-splitting issues in
+## process names, summing user and kernel ticks (`utime` + `stime`) and reading
+## `rss`. Returns an empty dictionary if the file is unreadable, malformed, or
+## has fewer than 22 fields after the closing parenthesis.
 func _read_process_stat(pid_dir: String) -> Dictionary:
 	var pf := FileAccess.open("/proc/" + pid_dir + "/stat", FileAccess.READ)
 	if pf == null:
@@ -139,7 +161,10 @@ func _read_process_stat(pid_dir: String) -> Dictionary:
 	}
 
 
-## Aggregates CPU and RAM across all processes sharing the same name
+## Groups per-process metrics by process name and rounds `cpu_percent` to 0.1.
+##
+## Accumulates `cpu_percent`, `ram_bytes`, `count`, and `pids` across processes
+## sharing `name`, returning an array of grouped dictionaries.
 func _group_by_name(procs: Array) -> Array:
 	var by_name := {}
 	for p in procs:
@@ -166,7 +191,9 @@ func _group_by_name(procs: Array) -> Array:
 	return grouped
 
 
-## Gives top n items in proc array
+## Returns up to `n` entries from `procs` sorted descending by `key`.
+##
+## Duplicates `procs` before sorting so the caller's array is not mutated.
 func _top(procs: Array, key: String, n: int) -> Array:
 	var sorted := procs.duplicate()
 	sorted.sort_custom(func(a, b): return a[key] > b[key])

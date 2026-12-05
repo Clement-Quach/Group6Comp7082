@@ -1,21 +1,28 @@
 extends Node
 class_name PerformanceMetrics
-## Runs a SystemSampler and broadcasts channel updates and fatal errors via a single signal.
+## Polls SystemSampler periodically, buffers short/long histories, and tracks anomalies.
+##
+## Drives a child `SystemSampler` via a `Timer` to record short-term and
+## periodic long-term samples with top processes, evaluates anomalies through
+## `AnomalyDetector`, emits `updated(channel, err)` for `"short"`, `"long"`,
+## and `"status"`, and stops after `MAX_ERRORS` consecutive failures.
 
 signal updated(channel: String, err: Error)
 
-## SHORT SET: Runs every interval, saves up to SHORT_CAP
 const SAMPLE_INTERVAL := 1.0
+# Maximum retained entries in `short_samples` before oldest items are dropped.
 const SHORT_CAP := 60
 
-## LONG SET: Appends every LONG_INTERVAL short sample when top processes are present, up to LONG_CAP
+# Number of timer ticks between long-history process-inclusive samples.
 const LONG_INTERVAL := 5
+# Maximum retained entries in `long_samples` before oldest items are dropped.
 const LONG_CAP := 720
 const TOP_N := 10
 
-## ANOMALY: Check if the last ANOMALY_N items are significantly higher than before
+# Window size of recent `long_samples` passed to `AnomalyDetector.evaluate`.
 const ANOMALY_N := 10
 
+# Consecutive sampling errors allowed before stopping and entering `"error"` state.
 const MAX_ERRORS := 3
 
 var _detector := AnomalyDetector.new()
@@ -71,6 +78,13 @@ func _on_tick() -> void:
 	_sampler.request_sample(TOP_N if _tick % LONG_INTERVAL == 0 else 0)
 
 
+## Handles a completed sample payload or error and updates channels/status.
+##
+## Increments `_current_errors` on `s["error"]` and halts polling with
+## `updated("status", ERR_UNAVAILABLE)` at `MAX_ERRORS`; otherwise resets the
+## error count, appends to `short_samples`, emits `updated("short", OK)`, and
+## when top processes are non-empty appends to `long_samples`, re-evaluates
+## anomalies, and emits `updated("long", OK)`.
 func _on_sample(s: Dictionary) -> void:
 	if _stopped:
 		return

@@ -7,17 +7,23 @@ enum Verdict { CLEAN, WHITELISTED, USER, OFFICIAL }
 
 const REPO_OWNER := "RyanC1"
 const REPO_NAME := "malware-hash-db"
+# GitHub release tag hosting the manifest and `.vhdb` artifacts.
 const RELEASE_TAG := "db-latest"
+# Remote release asset filename describing the latest DB build.
 const MANIFEST_NAME := "version.json"
 
 const DB_DIR := "user://dbs"
 const OFFICIAL_PATH := "user://dbs/official.vhdb"
 const USER_PATH := "user://dbs/user.vhdb"
 const WHITELIST_PATH := "user://dbs/whitelist.vhdb"
+# Staging path for in-progress official DB downloads.
 const TMP_PATH := "user://dbs/official.download"
+# ConfigFile path tracking last check time and DB version/count.
 const STATE_PATH := "user://dbs/official_state.cfg"
 
+# Request timeout in seconds for fetching the small manifest JSON.
 const MANIFEST_TIMEOUT := 30.0
+# Request timeout in seconds for downloading the official DB file.
 const DOWNLOAD_TIMEOUT := 900.0
 
 var _official := SignatureStore.new()
@@ -33,6 +39,11 @@ func _init() -> void:
 	_load(_whitelist, WHITELIST_PATH, "whitelist")
 
 
+## Classifies a hash across whitelist, user, and official databases in priority.
+##
+## Checks `_whitelist`, then `_user`, then `_official`; returns the matching
+## entry dictionary with `verdict` set to `Verdict.WHITELISTED`, `Verdict.USER`,
+## or `Verdict.OFFICIAL`, or `{"verdict": Verdict.CLEAN}` when unknown.
 func classify(hex: String) -> Dictionary:
 	var hit := _whitelist.lookup(hex)
 	if not hit.is_empty():
@@ -52,34 +63,57 @@ func classify(hex: String) -> Dictionary:
 	return {"verdict": Verdict.CLEAN}
 
 
+## Adds a hash to the user blacklist store, persists it, and emits `db_changed`.
+##
+## Returns `ERR_UNAUTHORIZED` if read-only, `ERR_INVALID_PARAMETER` if `hex`
+## is malformed, `ERR_ALREADY_EXISTS` if already in `_user`, or `OK` on success;
+## only emits `db_changed` when `err == OK`.
 func add_user_hash(hex: String, sig_name: String = "Blacklisted") -> Error:
 	var err := _add_exclusive(_user, USER_PATH, hex, sig_name)
 	if err == OK:
 		db_changed.emit()
 	return err
 
+
+## Adds a hash to the whitelist store, persists it, and emits `db_changed`.
+##
+## Returns `ERR_UNAUTHORIZED` if read-only, `ERR_INVALID_PARAMETER` if `hex`
+## is malformed, `ERR_ALREADY_EXISTS` if already in `_whitelist`, or `OK` on
+## success; only emits `db_changed` when `err == OK`.
 func add_whitelist_hash(hex: String, sig_name: String = "Whitelisted") -> Error:
 	var err := _add_exclusive(_whitelist, WHITELIST_PATH, hex, sig_name)
 	if err == OK:
 		db_changed.emit()
 	return err
 
+
+## Removes a hash from the user blacklist store, saves it, and emits `db_changed`.
+##
+## Returns `ERR_DOES_NOT_EXIST` if the hash is absent, `ERR_UNAUTHORIZED` if
+## read-only, or `OK` on success; only emits `db_changed` when `err == OK`.
 func remove_user_hash(hex: String) -> Error:
 	var err := _remove_and_save(_user, USER_PATH, hex)
 	if err == OK:
 		db_changed.emit()
 	return err
 
+
+## Removes a hash from the whitelist store, saves it, and emits `db_changed`.
+##
+## Returns `ERR_DOES_NOT_EXIST` if the hash is absent, `ERR_UNAUTHORIZED` if
+## read-only, or `OK` on success; only emits `db_changed` when `err == OK`.
 func remove_whitelist_hash(hex: String) -> Error:
 	var err := _remove_and_save(_whitelist, WHITELIST_PATH, hex)
 	if err == OK:
 		db_changed.emit()
 	return err
 
+
 func _remove_and_save(db: SignatureStore, path: String, hex: String) -> Error:
 	if not db.remove_hash(hex):
 		return ERR_DOES_NOT_EXIST
 	return db.save_db(path)
+
 
 func _add_exclusive(into: SignatureStore, into_path: String, hex: String, sig_name: String) -> Error:
 	var err := into.add_hash(hex, sig_name, "user")
@@ -89,24 +123,35 @@ func _add_exclusive(into: SignatureStore, into_path: String, hex: String, sig_na
 func size() -> int:
 	return _official.size() + _user.size()
 
+
 func official_size() -> int:
 	return _official.size()
+
 
 func user_size() -> int:
 	return _user.size()
 
+
 func whitelist_size() -> int:
 	return _whitelist.size()
+
 
 func get_whitelist_entries() -> Array[Dictionary]:
 	return _whitelist.get_entries()
 
+
 func get_user_entries() -> Array[Dictionary]:
 	return _user.get_entries()
+
 
 func get_official_version() -> int:
 	return int(_read_state("version", 0))
 
+
+## Formats the official database version timestamp in UTC or `"never"` if zero.
+##
+## Reads the stored version unix timestamp; returns `"never"` when `0`,
+## otherwise an ISO-like UTC datetime string ending with `" UTC"`.
 func get_official_version_string() -> String:
 	var v := get_official_version()
 	if v == 0:
@@ -118,9 +163,13 @@ func get_last_check_time() -> int:
 	return int(_read_state("last_check_unix", 0))
 
 
-
-
-
+## Downloads, validates, and installs an official database update from GitHub.
+##
+## Requires a non-null `host` inside the scene tree (`ERR_UNCONFIGURED`) and
+## prevents concurrent runs (`ERR_BUSY`). Skips unchanged or suspiciously
+## shrunk databases unless `force` is true, verifies size and `.vhdb` integrity,
+## and returns a status dictionary with `error`, `message`, `updated`,
+## `local_version`, and `remote_version`.
 func update_official(host: Node, force: bool = false) -> Dictionary:
 	if host == null or not host.is_inside_tree():
 		return _result(ERR_UNCONFIGURED, "update_official needs a host node inside the scene tree")
@@ -176,7 +225,11 @@ func _update_impl(host: Node, force: bool) -> Dictionary:
 	return _result(OK, "official database updated to %s (%d signatures)" % [get_official_version_string(), _official.size()], remote, true)
 
 
-
+## Fetches and validates the remote manifest JSON from the release tag.
+##
+## Returns `{"error": OK, "message": "", "manifest": Dictionary}` with parsed
+## `version`, `file`, `size`, and `count`, or an error dictionary on HTTP/JSON
+## failure, missing keys, or unexpected file naming (`mb-<digits>.vhdb`).
 func _fetch_manifest(host: Node) -> Dictionary:
 	var r := await _http_get(host, _url(MANIFEST_NAME), MANIFEST_TIMEOUT)
 	if r["error"] != OK:
@@ -199,7 +252,11 @@ func _fetch_manifest(host: Node) -> Dictionary:
 	}}
 
 
-
+## Sends an HTTP GET request via a temporary `HTTPRequest` child of `host`.
+##
+## Caps response body size to 65536 bytes when `dest` is empty, or streams to
+## `dest` with threads enabled; returns a status dictionary containing `error`,
+## `message`, and `body`.
 func _http_get(host: Node, url: String, timeout: float, dest: String = "") -> Dictionary:
 	var http := HTTPRequest.new()
 	http.timeout = timeout
@@ -223,6 +280,10 @@ func _http_get(host: Node, url: String, timeout: float, dest: String = "") -> Di
 	return check
 
 
+## Translates HTTPRequest network results and HTTP status codes into error info.
+##
+## Returns `ERR_TIMEOUT` on timeout, `ERR_FILE_NOT_FOUND` on HTTP 404,
+## `ERR_CANT_CONNECT` on other network/HTTP failures, or `OK` on HTTP 200.
 func _check_response(net_result: int, code: int) -> Dictionary:
 	if net_result == HTTPRequest.RESULT_TIMEOUT:
 		return {"error": ERR_TIMEOUT, "message": "request to GitHub timed out"}
@@ -236,6 +297,10 @@ func _check_response(net_result: int, code: int) -> Dictionary:
 	return {"error": OK, "message": ""}
 
 
+## Builds a standardized result dictionary for official update operations.
+##
+## Includes `error`, `message`, `updated`, current `local_version`, and
+## `remote_version` for callers inspecting update outcomes.
 func _result(err: Error, msg: String, remote_version: int = 0, updated: bool = false) -> Dictionary:
 	return {
 		"error": err,

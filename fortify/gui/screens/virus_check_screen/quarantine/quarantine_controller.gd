@@ -1,6 +1,11 @@
 @tool
 class_name QuarantineController
 extends Node
+## Manages the Quarantine UIPanel header, batch controls, and DataTable actions.
+##
+## Attaches a close button and batch/table controls to a `UIPanel`, populates
+## quarantined file records from `/root/ToolMain`, handles unlock, whitelist,
+## and delete actions, and prompts for destination overwrite conflicts.
 
 signal close_requested
 
@@ -53,6 +58,11 @@ func _init_panel_ui() -> void:
 	reload_table()
 
 
+## Refreshes table rows and batch button states from `/root/ToolMain` or clears them.
+##
+## Clears rows and disables batch actions in editor mode or when `/root/ToolMain`
+## is missing; otherwise loads quarantine records into `_table` and updates
+## batch buttons for the loaded record IDs.
 func reload_table() -> void:
 	if _table == null:
 		return

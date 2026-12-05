@@ -1,6 +1,11 @@
 extends Node
 class_name SystemSampler
-## Wraps _LinuxSampler and _WindowsSampler into one interface. Exposes a sync and an async sample function
+## Unified cross-platform system and process resource sampler node.
+##
+## Selects `_WindowsBackend` or `_LinuxBackend` at runtime, exposes both
+## synchronous (`sample`) and background-threaded (`request_sample`) sampling
+## with mutex protection, coalesces overlapping async requests, and cleans up
+## worker resources on tree exit.
 
 signal sample_ready(sample: Dictionary)
 
@@ -11,6 +16,8 @@ var _mutex := Mutex.new()
 var _thread := Thread.new()
 var _backend: RefCounted
 var _busy := false
+# Queued `n` value for a single follow-up sample when `request_sample` is
+# called while a background sample is already in flight; -1 means none queued.
 var _queued_n := -1
 var _closing := false
 
@@ -22,7 +29,11 @@ func _ready() -> void:
 	if _backend != null:
 		_start(0, false)
 
-## Safely closes current thread and powershell process (for windows only)
+
+## Shuts down the backend and joins any active sampling thread on exit.
+##
+## Marks the sampler as closing, calls `shutdown()` on `_backend` if
+## supported, and waits for `_thread` to finish before teardown.
 func _exit_tree() -> void:
 	_closing = true
 	if _backend != null and _backend.has_method("shutdown"):
@@ -30,7 +41,12 @@ func _exit_tree() -> void:
 	if _thread.is_started():
 		_thread.wait_to_finish()
 
-## Gives total CPU and RAM usage, as well as CPU and RAM for the top n processes
+
+## Synchronously collects a system and top-`n` process resource snapshot.
+##
+## Locks `_mutex` around `_backend.collect(n)` and adds `ram_percent` (when
+## no `error` key is present) plus `timestamp_msec`. Returns
+## `{"error": ..., "timestamp_msec": ...}` on unsupported OS or backend error.
 func sample(n: int = 5) -> Dictionary:
 	var r: Dictionary
 	if _backend == null:
@@ -46,7 +62,12 @@ func sample(n: int = 5) -> Dictionary:
 	r["timestamp_msec"] = Time.get_ticks_msec()
 	return r
 
-## Async sample function
+
+## Starts or queues a background sample and emits `sample_ready` on completion.
+##
+## If `_busy`, stores `n` in `_queued_n` to run once the current sample
+## finishes rather than spawning overlapping threads; emits immediately on
+## unsupported OSes.
 func request_sample(n: int = 5) -> void:
 	if _backend == null:
 		sample_ready.emit(sample(n))

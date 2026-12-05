@@ -1,13 +1,22 @@
 extends RefCounted
 class_name AnomalyDetector
-## Anomaly detector using Exponentially Weighted Moving Average (EWMA).
+## Detects resource anomalies using Exponentially Weighted Moving Average (EWMA).
+##
+## Tracks per-metric baselines and variance across a sliding window of recent
+## samples, flagging values above a dynamic sigma/margin threshold while
+## supporting user acceptance of elevated baselines that decay back over time.
 
+# Smoothing factor for EWMA mean and variance updates on non-anomalous samples.
 const ALPHA := 0.05
+# Standard-deviation multiplier above the baseline mean for anomaly thresholds.
 const K_SIGMA := 1.5
 const MIN_MARGIN := {"cpu": 12.0, "ram": 8.0}
 const MIN_RECENT_SAMPLES := 10
+# Extra buffer added above an accepted spike so minor fluctuations re-trigger.
 const ACCEPT_HEADROOM := 1.0
+# Lerp factor pulling an accepted baseline back toward the EWMA mean each update.
 const ACCEPT_DECAY := 0.05
+# Distance threshold from the EWMA mean below which accepted state resets.
 const ACCEPT_RESET_EPSILON := 0.1
 const INIT_VAR := 25.0
 const METRICS := ["cpu", "ram"]
@@ -20,6 +29,13 @@ func _init() -> void:
 		_state[m] = {"mean": -1.0, "var": INIT_VAR, "accepted": -1.0}
 
 
+## Evaluates recent samples and classifies metric states as learning, ok, or suspicious.
+##
+## Returns `{"state": "learning", "metrics": {}}` when `recent` has fewer than
+## `MIN_RECENT_SAMPLES` entries. Seeds baseline mean on first valid window;
+## otherwise computes threshold from mean, `K_SIGMA * std`, `MIN_MARGIN`, and
+## any accepted level plus `ACCEPT_HEADROOM`, updating EWMA state only for
+## non-suspicious metrics.
 func evaluate(recent: Array) -> Dictionary:
 	var result := {"state": "learning", "metrics": {}}
 	if recent.size() < MIN_RECENT_SAMPLES:
@@ -63,6 +79,11 @@ func evaluate(recent: Array) -> Dictionary:
 	return result
 
 
+## Accepts elevated values from a suspicious evaluation as the new baseline.
+##
+## Does nothing unless `status["state"] == "suspicious"`. For each metric marked
+## `suspicious`, raises `accepted` to at least `current` and sets `mean` to
+## `current`.
 func accept(status: Dictionary) -> void:
 	if status.get("state") != "suspicious":
 		return
@@ -83,6 +104,10 @@ func _average_metric(samples: Array, metric: String) -> float:
 	return total / float(samples.size())
 
 
+## Updates EWMA mean and variance for metric `m` and decays any accepted floor.
+##
+## Clears `accepted` (back to `-1.0`) once the decayed value is within
+## `ACCEPT_RESET_EPSILON` of `new_mean`.
 func _update_metric(m: String, val: float) -> void:
 	var st: Dictionary = _state[m]
 	var mean: float = float(st["mean"])

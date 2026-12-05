@@ -1,10 +1,16 @@
 @tool
 class_name SidebarItem
 extends Button
+## Collapsible navigation button displaying a padded icon and wipe-animated label.
+##
+## Builds internal icon and clipped label nodes at runtime or in `@tool`
+## preview, resolves label text from `item_title`, `Navigation.ROUTES`, or
+## `route_id`, and animates label reveal/retract when expanded or collapsed.
 
 signal item_selected(route_id: String)
 
 const LABEL_GAP := 8.0
+# Maximum clipped width of the label container when expanded.
 const LABEL_WIPE_WIDTH := 140.0
 
 @export var route_id: String = "":
@@ -144,6 +150,11 @@ func _sync_label() -> void:
 		_label.remove_theme_font_size_override("font_size")
 
 
+## Expands or collapses the label immediately or with a default animation.
+##
+## When `immediate` is false, delegates to `animate_expanded(expanded, 0.2)`;
+## otherwise cancels any running tween and snaps visibility, clip width, and
+## alpha directly.
 func set_expanded(expanded: bool, immediate: bool = false) -> void:
 	if not immediate:
 		animate_expanded(expanded, 0.2)
@@ -157,6 +168,11 @@ func set_expanded(expanded: bool, immediate: bool = false) -> void:
 	_label_clip.modulate.a = 1.0 if expanded else 0.0
 
 
+## Tweens the label clip container open or closed over `duration` seconds.
+##
+## Replaces any active `_wipe_tween`; expands `size:x` to `LABEL_WIPE_WIDTH`
+## with cubic ease-out, or collapses `size:x` and fades `modulate:a` to 0
+## over `min(duration * 0.45, 0.1)` seconds before hiding `_label_clip`.
 func animate_expanded(expanded: bool, duration: float, _parent_tween: Tween = null) -> void:
 	if _wipe_tween and _wipe_tween.is_valid():
 		_wipe_tween.kill()
@@ -181,6 +197,11 @@ func set_active_route(active_route_id: String) -> void:
 	button_pressed = route_id != "" and route_id == active_route_id
 
 
+## Handles button presses, enforcing `route_id` presence and emitting `item_selected`.
+##
+## Warns and clears `button_pressed` if `route_id` is empty, keeps
+## `button_pressed` true if already on `Navigation.current_route`, or emits
+## `item_selected(route_id)` for a new route.
 func _on_pressed() -> void:
 	if route_id == "":
 		push_warning("SidebarItem '%s' has no route_id assigned." % name)

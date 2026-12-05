@@ -1,7 +1,11 @@
 @tool
 extends Control
 class_name UsageWidget
-## Compact 5-minute CPU / RAM graph inside a scene-backed UIPanel
+## Compact 5-minute CPU / RAM graph inside a scene-backed UIPanel.
+##
+## Mounts a `UsageGraph`, CPU/RAM `MetricChip` controls, and an anomaly `Pill`
+## into a discovered `UIPanel` header and body, subscribing to `ToolMain`
+## metric updates at runtime while displaying error states when unavailable.
 
 var _connected := false
 var _panel: UIPanel
@@ -91,7 +95,6 @@ func _build_ui() -> void:
 		_panel.add_next_to_title(_anomaly_pill)
 		_panel.add_to_right(_cpu_chip)
 		_panel.add_to_right(_ram_chip)
-		# Ensure UsageWidget expands inside UIPanel.body and isn't squished by sibling height
 		if _panel.body != null and get_parent() == _panel.body:
 			size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -171,6 +174,11 @@ func _sync_error_display() -> void:
 		_graph.visible = not has_err
 
 
+## Displays an unavailable error message and clears chips, pill, and markers.
+##
+## Defaults `err` to `ERR_UNAVAILABLE`, hides the anomaly pill, resets CPU and
+## RAM chips to `"--"`, clears graph markers, and updates `_error_label` via
+## `_sync_error_display()`.
 func _handle_unavailable(err: Error = ERR_UNAVAILABLE) -> void:
 	_set_anomaly_visible(false, "")
 	if is_instance_valid(_cpu_chip):
@@ -183,6 +191,11 @@ func _handle_unavailable(err: Error = ERR_UNAVAILABLE) -> void:
 	_sync_error_display()
 
 
+## Dispatches `"short"` and `"status"` metric updates or handles errors.
+##
+## No-ops in editor mode; triggers `_handle_unavailable` if `err != OK` or
+## `ToolMain.isMetricsUnavailable()` is true, otherwise refreshes the matching
+## channel.
 func _on_metrics_updated(channel: String, err: Error) -> void:
 	if Engine.is_editor_hint():
 		return

@@ -42,6 +42,11 @@ const ROUTES: Dictionary = {
 var current_route: String = ""
 
 
+## Switches to a new screen route and emits `route_changed` if valid and changed.
+##
+## Logs a warning and returns without changing state if `route_id` is not in
+## `ROUTES`, or no-ops if `route_id` already matches `current_route`; updates
+## `current_route` and emits `route_changed(route_id, info["title"])` otherwise.
 func navigate_to(route_id: String) -> void:
 	if not ROUTES.has(route_id):
 		push_warning("Unknown route requested: %s" % route_id)

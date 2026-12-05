@@ -2,7 +2,13 @@
 extends Control
 class_name AnomalyPanel
 ## CPU / RAM anomaly monitor inside a scene-backed UIPanel.
+##
+## Displays a split layout with per-metric status cards (`CPU` and `RAM`) and
+## a `UsageGraph` with average/limit markers, updates header status pills and
+## the `"Accept as Normal"` action from `ToolMain` long/status updates, and
+## renders error or learning states in `@tool` and runtime modes.
 
+# Fixed width in pixels of the left column holding metric cards.
 const LEFT_COL_WIDTH := 400.0
 
 var _connected := false
@@ -292,6 +298,11 @@ func _setup_metrics() -> void:
 	_refresh_panel()
 
 
+## Sets the panel into an error state, disables acceptance, and clears cards/graph.
+##
+## Updates `_status_pill` to `"Error"` with `UsageGraph.BAD_COLOR`, shows the
+## error code in `_note_lbl`, disables `_accept_btn`, resets CPU and RAM cards
+## to empty non-learning state, and clears `_graph` markers.
 func _on_error(err: Error) -> void:
 	_set_status("Error", UsageGraph.BAD_COLOR)
 	if is_instance_valid(_note_lbl):
@@ -319,6 +330,11 @@ func _on_accept_pressed() -> void:
 	_refresh_panel()
 
 
+## Handles `"long"` and `"status"` metric updates or transitions to error state.
+##
+## No-ops in editor mode; calls `_on_error` when `err != OK` or
+## `ToolMain.isMetricsUnavailable()` is true, and refreshes the panel on
+## `"long"` or `"status"` channel updates.
 func _on_metrics_updated(channel: String, err: Error) -> void:
 	if Engine.is_editor_hint():
 		return
@@ -329,6 +345,12 @@ func _on_metrics_updated(channel: String, err: Error) -> void:
 		_refresh_panel()
 
 
+## Refreshes status pill, notes, accept button, metric cards, and graph markers.
+##
+## No-ops in editor mode; switches to `_on_error(ERR_UNAVAILABLE)` if metrics
+## are unavailable or `status["state"] == "error"`; otherwise updates UI for
+## `"suspicious"`, `"ok"`, or learning states and redraws `_graph` with recent
+## average and limit markers for `cpu` and `ram`.
 func _refresh_panel() -> void:
 	if Engine.is_editor_hint():
 		return

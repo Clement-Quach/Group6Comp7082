@@ -5,7 +5,9 @@ const EXT := ".quarantine"
 const VAULT_DIR := "user://quarantine"
 const STORE_PATH := "user://quarantine_store.json"
 
+# Unix mode bitmask removing all read, write, and execute permissions (0000 octal).
 const PERMS_LOCKED := 0
+# Unix mode bitmask granting owner read permission (256 decimal = 0400 octal).
 const PERMS_READABLE := 256
 
 func vault_dir() -> String:
@@ -35,6 +37,11 @@ func ensure_vault() -> Error:
 	return OK if DirAccess.dir_exists_absolute(dir) else ERR_CANT_CREATE
 
 
+## Moves a file across paths using rename first, falling back to copy and delete.
+##
+## If renaming fails (such as across mount points), copies `src` to `dst` and
+## deletes `src`, removing `dst` if deleting `src` fails. Returns `OK` on success
+## or a Godot `Error` code on failure.
 func move_file(src: String, dst: String) -> Error:
 	if DirAccess.rename_absolute(src, dst) == OK:
 		return OK
@@ -48,6 +55,12 @@ func move_file(src: String, dst: String) -> Error:
 	return err
 
 
+## Applies or removes platform-specific access restrictions on a file.
+##
+## On Windows, toggles read-only and hidden attributes and reverts read-only if
+## hiding fails while locking; on Unix-like systems, sets permissions using
+## `PERMS_LOCKED` or `PERMS_READABLE`. Returns `OK` or the `Error` code from
+## the attribute or permission call.
 func set_locked(path: String, locked: bool) -> Error:
 	if is_windows():
 		var ro_err := FileAccess.set_read_only_attribute(path, locked)
@@ -60,6 +73,11 @@ func set_locked(path: String, locked: bool) -> Error:
 	return FileAccess.set_unix_permissions(path, PERMS_LOCKED if locked else PERMS_READABLE)
 
 
+## Moves a file into the vault and locks its permissions, rolling back on lock
+## failure.
+##
+## Calls `move_file` then `set_locked(..., true)`. If locking fails, unlocks and
+## moves the file back to `src` before returning the error.
 func move_and_lock(src: String, vault: String) -> Error:
 	var err := move_file(src, vault)
 	if err != OK:
@@ -72,6 +90,11 @@ func move_and_lock(src: String, vault: String) -> Error:
 	return err
 
 
+## Atomically writes quarantined item metadata to disk via a temporary file.
+##
+## Serializes `items.values()` to `STORE_PATH + ".tmp"`, flushes, removes any
+## existing store file, and renames the temp file into place, cleaning up `.tmp`
+## on write, flush, remove, or rename errors.
 func save_items(items: Dictionary) -> Error:
 	var store := store_path()
 	var tmp := store + ".tmp"
@@ -99,7 +122,12 @@ func save_items(items: Dictionary) -> Error:
 	return rename_err
 
 
-# Returns {"items": Dictionary, "needs_save": bool}
+## Loads and sanitizes quarantined item records from the JSON store.
+##
+## Backs up malformed JSON to `.corrupt` and returns an empty `items`
+## dictionary. Drops invalid records or entries missing their vault file,
+## re-locks surviving files, and sets `needs_save` to true when entries are
+## pruned.
 func load_items() -> Dictionary:
 	var result := {"items": {}, "needs_save": false}
 	var store := store_path()
@@ -130,6 +158,11 @@ func load_items() -> Dictionary:
 	return result
 
 
+## Validates and normalizes a raw dictionary into a quarantined item record.
+##
+## Requires `id` to be a 32-character hex string and `original_path` to be
+## non-empty; otherwise returns an empty `Dictionary` and coerces remaining
+## fields to expected types.
 func _sanitize_record(raw) -> Dictionary:
 	if not raw is Dictionary:
 		return {}

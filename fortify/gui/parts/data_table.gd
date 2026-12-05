@@ -1,6 +1,11 @@
 @tool
 class_name DataTable
 extends VBoxContainer
+## Paginated table control built on `Tree` with batch/row actions and dialogs.
+##
+## Renders configurable columns, front-clipped text cells, custom centered
+## action buttons, column divider lines, batch triggers, page-size controls,
+## and confirmation/overwrite/notice dialogs in `@tool` and runtime contexts.
 
 signal action_requested(action_id: String, row_keys: Array)
 signal overwrite_requested(row_keys: Array)
@@ -39,7 +44,6 @@ var _batch_buttons: Array[Button] = []
 var _tree: Tree
 var _divider_overlay: Control
 
-# Maps TreeItem -> Array of { "rect": Rect2, "action_id": String, "key": Variant, "tooltip": String, "color": Color }
 var _action_hitboxes: Dictionary = {}
 var _hovered_action_item: TreeItem = null
 var _hovered_action_id: String = ""
@@ -67,6 +71,11 @@ func _ready() -> void:
 	resized.connect(_on_table_resized)
 
 
+## Replaces column definitions, rows, and actions, then rebuilds the table UI.
+##
+## Builds or reuses custom action icons, resets `_current_page` to `0` when
+## `reset_page` is true, clamps the page index, renders the table, and defers
+## a layout metric refresh.
 func set_table_data(
 	columns: Array[Dictionary],
 	rows: Array[Dictionary],
@@ -97,6 +106,10 @@ func set_table_data(
 	call_deferred("_refresh_layout_metrics")
 
 
+## Updates row data and re-renders the current or reset page without rebuilding columns.
+##
+## Resets `_current_page` to `0` when `reset_page` is true, clamps the page,
+## redraws visible rows, and schedules a deferred layout metric refresh.
 func set_rows(rows: Array[Dictionary], reset_page: bool = false) -> void:
 	_rows = rows
 	if reset_page:
@@ -123,6 +136,10 @@ func set_batch_bar_visible(visible_flag: bool) -> void:
 		_top_bar.visible = visible_flag
 
 
+## Opens the overwrite confirmation dialog with a copy of `keys` and `message`.
+##
+## Stores `keys` in `_pending_overwrite_keys` so approving emits
+## `overwrite_requested` and canceling clears the pending list.
 func prompt_overwrite(keys: Array, message: String) -> void:
 	_pending_overwrite_keys = keys.duplicate()
 	_overwrite_dialog.dialog_text = message
@@ -418,6 +435,11 @@ func _get_column_x_span(col_idx: int) -> Vector2:
 	return Vector2(x, w)
 
 
+## Truncates leading characters with a `"…"` prefix so `text` fits `avail_w`.
+##
+## Uses binary search over `text` suffixes to find the longest trailing slice
+## that fits within `avail_w`; returns `""` if `text` is empty, `font` is null,
+## `avail_w` is non-positive, or even `"…"` exceeds `avail_w`.
 func _fit_front_clipped_text(text: String, avail_w: float, font: Font, font_size: int) -> String:
 	if text.is_empty() or font == null or avail_w <= 0.0:
 		return ""

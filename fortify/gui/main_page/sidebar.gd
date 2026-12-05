@@ -4,7 +4,7 @@ extends Control
 @export var collapsed_width: float = 80.0
 @export var expanded_width: float = 220.0
 @export var anim_duration: float = 0.2
-## True if a parent container (like HBoxContainer) sizes this sidebar; false if manually anchored/positioned.
+# True if a parent container sizes this control; false if manually positioned.
 @export var driven_by_parent_container: bool = true
 
 var _items: Array[SidebarItem] = []
@@ -36,11 +36,20 @@ func _collect_items() -> void:
 			_items.append(child)
 
 
+## Collapses the sidebar when the mouse exits outside its global bounds.
+##
+## Guards against spurious `mouse_exited` emissions while the cursor remains
+## inside `get_global_rect()`.
 func _on_mouse_exited() -> void:
 	if not get_global_rect().has_point(get_global_mouse_position()):
 		_set_sidebar_expanded(false)
 
 
+## Animates the sidebar and its child items between collapsed and expanded widths.
+##
+## No-ops when `expanded` matches `_is_expanded`; cancels any active tween,
+## tweens `custom_minimum_size:x` or `size:x` based on
+## `driven_by_parent_container`, and triggers `animate_expanded` on each item.
 func _set_sidebar_expanded(expanded: bool) -> void:
 	if _is_expanded == expanded:
 		return

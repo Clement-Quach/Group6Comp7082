@@ -1,6 +1,12 @@
 @tool
 extends TextEdit
 class_name UITerminal
+## Read-style output terminal control that appends text from `ToolMain.terminal_printed`.
+##
+## Connects to `ToolMain.terminal_printed` outside editor mode, supports
+## `persistent` mode to keep receiving output while detached from the scene
+## tree, disconnects cleanly on exit or predelete, and auto-scrolls to the
+## bottom line when ready.
 
 @export var persistent: bool = false:
 	set(value):
@@ -61,6 +67,11 @@ func _disconnect_signal() -> void:
 		ToolMain.terminal_printed.disconnect(_on_terminal_printed)
 
 
+## Appends `input` to `text` and scrolls down when inside the tree and ready.
+##
+## Ignores calls if the instance is invalid or if `persistent` is false and
+## the node is not currently inside the scene tree; defers scroll sync via
+## `_sync_scroll` when ready.
 func _on_terminal_printed(input: String) -> void:
 	if not is_instance_valid(self):
 		return

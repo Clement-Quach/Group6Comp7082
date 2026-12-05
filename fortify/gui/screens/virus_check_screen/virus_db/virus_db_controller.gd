@@ -1,6 +1,12 @@
 @tool
 class_name VirusDbController
 extends Node
+## Manages the Hash Database UIPanel controls, mode selector, and DataTable actions.
+##
+## Attaches a whitelist/blacklist selector, close button, batch buttons, and
+## a `DataTable` to a `UIPanel`, syncs entries from `/root/ToolMain`, supports
+## async file hash addition with error notices, and removes selected or all
+## hash entries.
 
 signal close_requested
 
@@ -49,6 +55,11 @@ func _init_panel_ui() -> void:
 	reload_table()
 
 
+## Reloads rows and clear-all button state for the active whitelist/blacklist mode.
+##
+## Clears `_table` and disables `_btn_clear_all` in editor mode or when
+## `/root/ToolMain` is unavailable; otherwise queries whitelist or personal DB
+## entries from `/root/ToolMain`, formats timestamps, and updates the table.
 func reload_table() -> void:
 	if _table == null:
 		return
