@@ -16,8 +16,7 @@ Fortify is a desktop security toolkit built with **Godot 4.7** (GDScript) for CO
 5. [Running the tests](#running-the-tests)
 6. [Project layout](#project-layout)
 7. [Known issues](#known-issues)
-8. [Resolved issues](#resolved-issues)
-9. [Scope changes](#scope-changes)
+8. [Scope changes](#scope-changes)
 
 ---
 
